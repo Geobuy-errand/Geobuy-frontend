@@ -16,6 +16,7 @@ import CountryAddressFields from '../components/forms/CountryAddressFields'
 import useCountry from '../hooks/useCountry'
 import { getCountry, PHONE_PATTERNS } from '../config/countries'
 import BankDetailsFields from '../components/forms/BankDetailsFields'
+import SignupTerms, { TermsLink, PrivacyLink } from '../components/auth/SignupTerms'
 
 const RegisterErrandRunner = () => {
   const { code: initialCountry, setCountry: setVisitorCountry } = useCountry()
@@ -477,6 +478,8 @@ const RegisterErrandRunner = () => {
               </p>
             </div>
 
+            <SignupTerms role="errand_runner" />
+
             <div className="space-y-3">
               <label className="flex items-center space-x-3">
                 <input
@@ -487,7 +490,7 @@ const RegisterErrandRunner = () => {
                   className="w-5 h-5 text-primary rounded border-gray-300 focus:ring-primary"
                   required
                 />
-                <span className="text-sm text-text-light">✔ Over 18</span>
+                <span className="text-sm text-text-light">I’m 18 or older</span>
               </label>
 
               <label className="flex items-center space-x-3">
@@ -499,7 +502,7 @@ const RegisterErrandRunner = () => {
                   className="w-5 h-5 text-primary rounded border-gray-300 focus:ring-primary"
                   required
                 />
-                <span className="text-sm text-text-light">✔ Accept Terms</span>
+                <span className="text-sm text-text-light">I agree to Geobuy’s <TermsLink /></span>
               </label>
 
               <label className="flex items-center space-x-3">
@@ -511,7 +514,7 @@ const RegisterErrandRunner = () => {
                   className="w-5 h-5 text-primary rounded border-gray-300 focus:ring-primary"
                   required
                 />
-                <span className="text-sm text-text-light">✔ Accept Privacy Policy</span>
+                <span className="text-sm text-text-light">I agree to the <PrivacyLink /></span>
               </label>
 
               <label className="flex items-center space-x-3">
@@ -523,7 +526,7 @@ const RegisterErrandRunner = () => {
                   className="w-5 h-5 text-primary rounded border-gray-300 focus:ring-primary"
                   required
                 />
-                <span className="text-sm text-text-light">✔ Information is true</span>
+                <span className="text-sm text-text-light">The information I’ve given is true</span>
               </label>
             </div>
 

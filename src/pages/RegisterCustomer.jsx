@@ -9,6 +9,7 @@ import CountrySelector from '../components/CountrySelector'
 import CountryAddressFields from '../components/forms/CountryAddressFields'
 import useCountry from '../hooks/useCountry'
 import { getCountry, PHONE_PATTERNS } from '../config/countries'
+import SignupTerms, { TermsLink, PrivacyLink } from '../components/auth/SignupTerms'
 
 const RegisterCustomer = () => {
   const { code: initialCountry, setCountry: setVisitorCountry } = useCountry()
@@ -382,6 +383,8 @@ const RegisterCustomer = () => {
               </p>
             </div>
 
+            <SignupTerms role="customer" />
+
             <div className="space-y-3">
               <label className="flex items-center space-x-3">
                 <input
@@ -392,7 +395,7 @@ const RegisterCustomer = () => {
                   className="w-5 h-5 text-primary rounded border-gray-300 focus:ring-primary"
                   required
                 />
-                <span className="text-sm text-text-light">✔ I am over 18</span>
+                <span className="text-sm text-text-light">I’m 18 or older</span>
               </label>
 
               <label className="flex items-center space-x-3">
@@ -404,7 +407,7 @@ const RegisterCustomer = () => {
                   className="w-5 h-5 text-primary rounded border-gray-300 focus:ring-primary"
                   required
                 />
-                <span className="text-sm text-text-light">✔ I agree to the Terms</span>
+                <span className="text-sm text-text-light">I agree to Geobuy’s <TermsLink /></span>
               </label>
 
               <label className="flex items-center space-x-3">
@@ -416,7 +419,7 @@ const RegisterCustomer = () => {
                   className="w-5 h-5 text-primary rounded border-gray-300 focus:ring-primary"
                   required
                 />
-                <span className="text-sm text-text-light">✔ I agree to the Privacy Policy</span>
+                <span className="text-sm text-text-light">I agree to the <PrivacyLink /></span>
               </label>
             </div>
 
