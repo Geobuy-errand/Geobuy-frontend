@@ -141,7 +141,7 @@ const CustomerDashboard = () => {
             <FaPlus className="text-primary text-xl" />
           </div>
         </Link>
-        <Link to="/services" className="card hover:shadow-large transition-shadow flex items-center justify-between group">
+        <Link to="/find-services" className="card hover:shadow-large transition-shadow flex items-center justify-between group">
           <div>
             <h3 className="text-lg font-semibold text-text">Book a Service</h3>
             <p className="text-text-light text-sm">Get quotes from local providers</p>

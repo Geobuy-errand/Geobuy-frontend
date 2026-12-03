@@ -57,7 +57,7 @@ const Navbar = () => {
               <Link to="/connect" className="text-primary font-medium hover:text-primary/80 transition-colors">
                 Connect ❤️
               </Link>
-              <Link to="/services" className="text-text-light hover:text-primary transition-colors">
+              <Link to="/find-services" className="text-text-light hover:text-primary transition-colors">
                 Services
               </Link>
               <Link to="/pricing" className="text-text-light hover:text-primary transition-colors">
@@ -165,7 +165,7 @@ const Navbar = () => {
                 <Link to="/connect" className="text-primary font-medium hover:text-primary/80 transition-colors" onClick={() => setIsOpen(false)}>
                   Connect ❤️
                 </Link>
-                <Link to="/services" className="text-text-light hover:text-primary transition-colors" onClick={() => setIsOpen(false)}>
+                <Link to="/find-services" className="text-text-light hover:text-primary transition-colors" onClick={() => setIsOpen(false)}>
                   Services
                 </Link>
                 <Link to="/pricing" className="text-text-light hover:text-primary transition-colors" onClick={() => setIsOpen(false)}>
