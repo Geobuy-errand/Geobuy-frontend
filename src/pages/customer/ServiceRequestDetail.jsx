@@ -42,7 +42,7 @@ const ServiceRequestDetail = () => {
   const [selectedProviders, setSelectedProviders] = useState([])
   const [showInviteModal, setShowInviteModal] = useState(false)
 
-  const isCustomer = user?._id === request?.customerId?._id
+  const isCustomer = !!user && !!request && String(user._id || user.id) === String(request.customerId?._id || request.customerId)
 
   const handleInviteProviders = async () => {
     if (selectedProviders.length === 0) {
@@ -182,14 +182,32 @@ const ServiceRequestDetail = () => {
               <span className="text-text-light">Service Type</span>
               <span className="font-medium">{request.serviceType}</span>
             </div>
-            <div className="flex justify-between">
-              <span className="text-text-light">Budget</span>
-              <span className="font-medium text-primary">{request.budget != null ? format(request.budget) : 'Negotiable'}</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-text-light">Service Fee</span>
-              <span className="font-medium">{format(request.serviceFee)}</span>
-            </div>
+            {request.finalPrice > 0 ? (
+              <>
+                <div className="flex justify-between" data-testid="agreed-price">
+                  <span className="text-text-light">Agreed price</span>
+                  <span className="font-bold text-primary">{format(request.finalPrice, request.currency)}</span>
+                </div>
+                {request.budget != null && Number(request.budget) !== Number(request.finalPrice) && (
+                  <div className="flex justify-between text-sm">
+                    <span className="text-text-lighter">Your original budget</span>
+                    <span className="text-text-lighter line-through">{format(request.budget, request.currency)}</span>
+                  </div>
+                )}
+                <div className="flex justify-between" data-testid="you-pay">
+                  <span className="text-text-light">
+                    {['paid', 'released'].includes(request.paymentStatus) ? 'You paid' : 'You pay'}
+                  </span>
+                  <span className="font-medium">{format(request.finalPrice, request.currency)}</span>
+                </div>
+                <p className="text-xs text-text-lighter">No extra fees on top. Geobuy holds your payment until you confirm the job is done.</p>
+              </>
+            ) : (
+              <div className="flex justify-between">
+                <span className="text-text-light">Your budget</span>
+                <span className="font-medium text-primary">{request.budget != null ? format(request.budget, request.currency) : 'Open to offers'}</span>
+              </div>
+            )}
             <div className="flex justify-between">
               <span className="text-text-light">Urgent</span>
               <span className="font-medium">{request.isUrgent ? 'Yes' : 'No'}</span>

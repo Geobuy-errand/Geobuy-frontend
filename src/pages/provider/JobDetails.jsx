@@ -306,8 +306,8 @@ const ServiceProviderJobDetails = () => {
                 </>
               ) : (
                 <div className="flex justify-between">
-                  <span className="text-text-light">Service Fee (GEOBUY)</span>
-                  <span className="font-medium text-text-light">{format(request.serviceFee)}</span>
+                  <span className="text-text-light">Customer’s budget</span>
+                  <span className="font-medium text-text-light">{request.budget != null ? format(request.budget, request.currency) : 'Open to offers'}</span>
                 </div>
               )}
             </div>

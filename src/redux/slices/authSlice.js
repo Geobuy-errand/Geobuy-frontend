@@ -8,13 +8,22 @@ const initialState = {
   error: null,
 };
 
+// Login returns the user's id as `id`; /auth/me returns `_id`. Pages compare
+// either one, so always keep both (otherwise e.g. the customer's Pay button
+// disappears right after logging in).
+const withIds = (u) => {
+  if (!u) return u;
+  const id = u._id || u.id;
+  return id ? { ...u, _id: id, id } : u;
+};
+
 const authSlice = createSlice({
   name: 'auth',
   initialState,
   reducers: {
     setUser: (state, action) => {
       const payload = action.payload || {};
-      state.user = payload.user || null;
+      state.user = withIds(payload.user) || null;
       state.providerProfile = payload.providerProfile || null;
       state.isAuthenticated = !!payload.user;
       state.isLoading = false;
@@ -36,7 +45,7 @@ const authSlice = createSlice({
     },
     updateUser: (state, action) => {
       if (state.user && action.payload) {
-        state.user = { ...state.user, ...action.payload };
+        state.user = withIds({ ...state.user, ...action.payload });
       }
     },
     clearError: (state) => {

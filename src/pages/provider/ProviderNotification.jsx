@@ -2,8 +2,13 @@ import React from 'react'
 import { useGetNotificationsQuery, useMarkNotificationReadMutation, useMarkAllNotificationsReadMutation } from '../../redux/services/notificationApi'
 import { toast } from 'react-hot-toast'
 import { FaBell, FaCheck, FaClock } from 'react-icons/fa'
+import { useNavigate } from 'react-router-dom'
+import { useSelector } from 'react-redux'
+import notificationLink from '../../utils/notificationLink'
 
 const ProviderNotifications = () => {
+  const navigate = useNavigate()
+  const { user } = useSelector((state) => state.auth)
   const { data: notifications, isLoading } = useGetNotificationsQuery()
   const [markRead] = useMarkNotificationReadMutation()
   const [markAllRead] = useMarkAllNotificationsReadMutation()
@@ -74,7 +79,14 @@ const ProviderNotifications = () => {
           {notifications?.map((notification) => (
             <div
               key={notification._id}
-              className={`card flex items-start justify-between ${!notification.isRead ? 'border-l-4 border-primary' : ''}`}
+              data-testid="notification"
+              role={notificationLink(notification, user?.role) ? 'button' : undefined}
+              onClick={() => {
+                const to = notificationLink(notification, user?.role)
+                if (!notification.isRead) handleMarkRead(notification._id)
+                if (to) navigate(to)
+              }}
+              className={`card flex items-start justify-between ${notificationLink(notification, user?.role) ? 'cursor-pointer hover:shadow-md transition-shadow' : ''} ${!notification.isRead ? 'border-l-4 border-primary' : ''}`}
             >
               <div className="flex items-start space-x-4 flex-1">
                 <div className="text-2xl">
@@ -91,7 +103,7 @@ const ProviderNotifications = () => {
               </div>
               {!notification.isRead && (
                 <button
-                  onClick={() => handleMarkRead(notification._id)}
+                  onClick={(e) => { e.stopPropagation(); handleMarkRead(notification._id) }}
                   className="text-primary hover:text-primary-dark transition-colors"
                   title="Mark as read"
                 >

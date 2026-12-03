@@ -80,7 +80,7 @@ const ErrandTracking = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const isCustomer = !!user && !!errand && String(user._id || user.id) === String(errand.customerId?._id || errand.customerId);
-  const isProvider = user?._id === errand?.providerId?._id;
+  const isProvider = !!user && !!errand?.providerId && String(user._id || user.id) === String(errand.providerId?._id || errand.providerId);
 
   // Load QR code on mount
   useEffect(() => {
