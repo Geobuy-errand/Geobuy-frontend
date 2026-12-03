@@ -558,7 +558,7 @@ const FindServices = () => {
                         },
                       }))
                     }}
-                    country="gb"
+                    country={userCountry.code}
                     minChars={2}
                   />
                 </div>
