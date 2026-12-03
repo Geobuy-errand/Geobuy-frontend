@@ -8,6 +8,7 @@ import useCountry from '../../hooks/useCountry'
 import useLiveUpdates from '../../hooks/useLiveUpdates'
 import { StatLink, JobList } from '../../components/dashboard/DashboardCards'
 import IdentityBanner from '../../components/verification/IdentityBanner'
+import VisibilityChecklist from '../../components/provider/VisibilityChecklist'
 import { PROVIDER_VIEWS, providerAction, providerPath } from '../../utils/jobStages'
 
 const ProviderDashboard = () => {
@@ -76,6 +77,7 @@ const ProviderDashboard = () => {
       </div>
 
       <IdentityBanner />
+      <VisibilityChecklist />
 
       {/* Stats — each opens the matching section */}
       <div className="grid grid-cols-2 md:grid-cols-5 gap-3 md:gap-4 mb-6">

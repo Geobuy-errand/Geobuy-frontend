@@ -29,6 +29,11 @@ export const adminApi = baseApi.injectEndpoints({
       invalidatesTags: ['Admin', 'User'],
     }),
 
+    deleteUser: builder.mutation({
+      query: (id) => ({ url: `/admin/users/${id}`, method: 'DELETE' }),
+      invalidatesTags: ['Admin', 'User'],
+    }),
+
     // ========== PROVIDER VERIFICATION ==========
     getVerificationQueue: builder.query({
       query: () => '/admin/verification-queue',
@@ -144,6 +149,7 @@ export const {
   // Users
   useGetUsersQuery,
   useToggleUserStatusMutation,
+  useDeleteUserMutation,
   
   // Verification
   useGetVerificationQueueQuery,

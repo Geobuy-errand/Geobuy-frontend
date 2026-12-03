@@ -1,3 +1,4 @@
+import { prettyService } from '../../components/services/ServicePicker'
 import React, { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useSelector } from 'react-redux'
@@ -377,7 +378,13 @@ const FindServices = () => {
                   </button>
                 </div>
               ) : (
-                displayProviders.map((provider) => {
+                <>
+                {displayProviders.every((p) => p.outsideRadius) && (
+                  <div className="card mb-4 bg-amber-50 border border-amber-200 text-sm text-amber-800" data-testid="providers-further-away">
+                    Nobody offers this within {filters.maxDistance} {distanceUnitLabel} of you yet — here are the closest providers. They may charge more to travel.
+                  </div>
+                )}
+                {displayProviders.map((provider) => {
                   const isSelected = selectedProviders.includes(provider._id)
                   return (
                     <div
@@ -433,6 +440,13 @@ const FindServices = () => {
                           <p className="text-sm text-text-light mt-2">
                             {provider.about || `Professional service provider`}
                           </p>
+                          {provider.serviceCategories?.length > 0 && (
+                            <div className="flex flex-wrap gap-1 mt-2" data-testid="provider-services">
+                              {provider.serviceCategories.slice(0, 6).map((sv) => (
+                                <span key={sv} className="text-xs bg-gray-100 text-text-light px-2 py-0.5 rounded-full">{prettyService(sv)}</span>
+                              ))}
+                            </div>
+                          )}
                           <div className="flex items-center text-sm text-text-light mt-2">
                             <FaMapMarkerAlt className="mr-1" />
                             {provider.address?.town || 'Location available'}
@@ -468,7 +482,8 @@ const FindServices = () => {
                       </div>
                     </div>
                   )
-                })
+                })}
+                </>
               )}
             </div>
           )}

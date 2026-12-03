@@ -11,6 +11,8 @@ import useCountry from '../hooks/useCountry'
 import { getCountry, PHONE_PATTERNS } from '../config/countries'
 import BankDetailsFields from '../components/forms/BankDetailsFields'
 import SignupTerms, { TermsLink, PrivacyLink } from '../components/auth/SignupTerms'
+import ServicePicker from '../components/services/ServicePicker'
+import { useGetServiceCategoriesQuery } from '../redux/services/serviceApi'
 
 const RegisterProvider = () => {
   const { code: initialCountry, setCountry: setVisitorCountry } = useCountry()
@@ -36,6 +38,9 @@ const RegisterProvider = () => {
       accountNumber: '',
     },
     renderCareServices: false,
+    serviceCategories: [],
+    serviceRadius: '',
+    about: '',
     over18: false,
     acceptedTerms: false,
     acceptedPrivacy: false,
@@ -45,6 +50,8 @@ const RegisterProvider = () => {
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [registerMutation] = useRegisterProviderMutation()
+  const { data: categoryData } = useGetServiceCategoriesQuery()
+  const hasCategories = (Array.isArray(categoryData) ? categoryData : []).some((c) => c.type !== 'errand_runner')
   const dispatch = useDispatch()
   const navigate = useNavigate()
 
@@ -124,6 +131,12 @@ const RegisterProvider = () => {
     
     if (!PHONE_PATTERNS[formData.country].test(formData.phoneNumber.trim())) {
       toast.error(formData.country === 'NG' ? 'Enter a valid Nigerian phone number, e.g. 0803 123 4567' : 'Enter a valid UK phone number')
+      return
+    }
+
+    if (hasCategories && !formData.serviceCategories.length) {
+      toast.error('Choose at least one service you offer — this is how customers find you')
+      document.getElementById('services')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
       return
     }
 
@@ -404,6 +417,44 @@ const RegisterProvider = () => {
                 onChange={handleChange}
                 setBankDetails={(b) => setFormData((prev) => ({ ...prev, bankDetails: { ...prev.bankDetails, ...b } }))}
               />
+            </div>
+
+            <div id="services" className="border-t border-gray-100 pt-4">
+              <h3 className="text-lg font-semibold text-text mb-1">Services you offer</h3>
+              <p className="text-sm text-text-light mb-3">Customers search by these, so pick everything you do. You can change them later on your profile.</p>
+              <ServicePicker
+                value={formData.serviceCategories}
+                onChange={(serviceCategories) => setFormData((prev) => ({ ...prev, serviceCategories }))}
+              />
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mt-4">
+                <div>
+                  <label className="block text-sm font-medium text-text-light mb-1">
+                    How far will you travel? ({formData.country === 'NG' ? 'km' : 'miles'})
+                  </label>
+                  <input
+                    type="number"
+                    min="1"
+                    max="200"
+                    name="serviceRadius"
+                    data-testid="service-radius"
+                    value={formData.serviceRadius}
+                    onChange={handleChange}
+                    placeholder={formData.country === 'NG' ? 'e.g. 15' : 'e.g. 10'}
+                    className="input-field"
+                  />
+                </div>
+              </div>
+              <div className="mt-3">
+                <label className="block text-sm font-medium text-text-light mb-1">About you <span className="text-text-lighter">(optional)</span></label>
+                <textarea
+                  name="about"
+                  value={formData.about}
+                  onChange={handleChange}
+                  rows="3"
+                  className="input-field resize-none"
+                  placeholder="Your experience, what makes you good at this…"
+                />
+              </div>
             </div>
 
             <div>

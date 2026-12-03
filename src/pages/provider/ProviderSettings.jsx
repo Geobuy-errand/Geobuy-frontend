@@ -5,6 +5,7 @@ import { useChangePasswordMutation } from '../../redux/services/providerApi'
 import { useLogoutMutation } from '../../redux/services/authApi'
 import { logout } from '../../redux/slices/authSlice'
 import { toast } from 'react-hot-toast'
+import DeleteAccountCard from '../../components/account/DeleteAccountCard'
 import { FaLock, FaKey, FaSignOutAlt } from 'react-icons/fa'
 
 const ProviderSettings = () => {
@@ -162,18 +163,7 @@ const ProviderSettings = () => {
           </button>
         </div>
 
-        {/* ⚠️ Danger Zone - Commented out */}
-        {/*
-        <div className="card max-w-2xl border-red-200 bg-red-50">
-          <h2 className="text-lg font-semibold text-red-700 mb-2">Danger Zone</h2>
-          <p className="text-sm text-red-600 mb-4">
-            Once you delete your account, there is no going back. Please be certain.
-          </p>
-          <button className="bg-red-600 text-white px-6 py-2 rounded-xl hover:bg-red-700 transition-colors text-sm">
-            Delete Account
-          </button>
-        </div>
-        */}
+        <DeleteAccountCard />
       </div>
     </div>
   )

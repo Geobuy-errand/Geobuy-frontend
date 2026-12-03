@@ -1,13 +1,18 @@
-import React, { useState } from 'react'
-import { useSelector } from 'react-redux'
+import React, { useEffect, useRef, useState } from 'react'
+import { useDispatch, useSelector } from 'react-redux'
 import { useUpdateProfileMutation } from '../../redux/services/providerApi'
+import { useGetCurrentUserQuery } from '../../redux/services/authApi'
+import { updateUser } from '../../redux/slices/authSlice'
+import ServicePicker from '../../components/services/ServicePicker'
 import { toast } from 'react-hot-toast'
 import { FaUser, FaEnvelope, FaPhone, FaMapMarkerAlt, FaSave } from 'react-icons/fa'
 import CountryAddressFields from '../../components/forms/CountryAddressFields'
 
 const ProviderProfile = () => {
-  const { user } = useSelector((state) => state.auth)
+  const { user, providerProfile } = useSelector((state) => state.auth)
+  const dispatch = useDispatch()
   const [updateProfile, { isLoading }] = useUpdateProfileMutation()
+  const { data: me } = useGetCurrentUserQuery()
 
   const [formData, setFormData] = useState({
     fullName: user?.fullName || '',
@@ -19,8 +24,30 @@ const ProviderProfile = () => {
       state: user?.address?.state || '',
       postcode: user?.address?.postcode || '',
     },
-    about: user?.providerProfile?.about || '',
+    about: providerProfile?.about || '',
+    serviceCategories: user?.serviceCategories || [],
+    serviceRadius: user?.serviceArea?.radius || '',
   })
+
+  // Load the latest saved services/about once (the stored login copy can be stale)
+  const loaded = useRef(false)
+  useEffect(() => {
+    if (loaded.current || !me?.user) return
+    loaded.current = true
+    const services = me.user.serviceCategories?.length ? me.user.serviceCategories : me.providerProfile?.serviceCategories || []
+    setFormData((prev) => ({
+      ...prev,
+      about: me.providerProfile?.about ?? prev.about,
+      serviceCategories: services,
+      serviceRadius: me.user.serviceArea?.radius || me.providerProfile?.maxDistance || prev.serviceRadius,
+    }))
+  }, [me])
+
+  useEffect(() => {
+    if (window.location.hash === '#services') {
+      setTimeout(() => document.getElementById('services')?.scrollIntoView({ behavior: 'smooth' }), 300)
+    }
+  }, [])
 
   const handleChange = (e) => {
     const { name, value } = e.target
@@ -43,8 +70,14 @@ const ProviderProfile = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault()
+    if (!formData.serviceCategories.length) {
+      toast.error('Choose at least one service you offer — this is how customers find you')
+      document.getElementById('services')?.scrollIntoView({ behavior: 'smooth' })
+      return
+    }
     try {
-      await updateProfile(formData).unwrap()
+      const res = await updateProfile(formData).unwrap()
+      if (res?.user) dispatch(updateUser(res.user))
       toast.success('Profile updated successfully')
     } catch (error) {
       toast.error(error.data?.message || 'Failed to update profile')
@@ -113,6 +146,30 @@ const ProviderProfile = () => {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <CountryAddressFields country={user?.country || 'GB'} address={formData.address} onChange={handleChange} required={false} />
               </div>
+            </div>
+          </div>
+
+          <div id="services" className="border-t border-gray-100 pt-4">
+            <h3 className="text-lg font-semibold text-text mb-1">Services you offer</h3>
+            <p className="text-sm text-text-light mb-3">Customers find you by these when they search.</p>
+            <ServicePicker
+              value={formData.serviceCategories}
+              onChange={(serviceCategories) => setFormData((prev) => ({ ...prev, serviceCategories }))}
+            />
+            <div className="mt-4 max-w-xs">
+              <label className="block text-sm font-medium text-text-light mb-1">
+                How far will you travel? ({user?.country === 'NG' ? 'km' : 'miles'})
+              </label>
+              <input
+                type="number"
+                min="1"
+                max="200"
+                name="serviceRadius"
+                data-testid="service-radius"
+                value={formData.serviceRadius}
+                onChange={handleChange}
+                className="input-field"
+              />
             </div>
           </div>
 

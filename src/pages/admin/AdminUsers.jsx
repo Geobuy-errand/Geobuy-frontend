@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { useGetUsersQuery, useToggleUserStatusMutation } from '../../redux/services/adminApi'
+import { useGetUsersQuery, useToggleUserStatusMutation, useDeleteUserMutation } from '../../redux/services/adminApi'
 import { toast } from 'react-hot-toast'
 import { FaSearch, FaUser, FaBan, FaUserCheck } from 'react-icons/fa'
 import Pagination from '../../components/utils/Pagination'
@@ -12,6 +12,18 @@ const AdminUsers = () => {
   const [itemsPerPage, setItemsPerPage] = useState(10)
 
   const [toggleStatus] = useToggleUserStatusMutation()
+  const [deleteUser] = useDeleteUserMutation()
+
+  const handleDelete = async (u) => {
+    if (!window.confirm(`Permanently delete ${u.fullName} and all their data (errands, bookings, messages, reviews)? This can't be undone.`)) return
+    try {
+      const res = await deleteUser(u._id).unwrap()
+      toast.success(res.message || 'User deleted')
+      refetch()
+    } catch (error) {
+      toast.error(error.data?.message || 'Failed to delete user', { duration: 6000 })
+    }
+  }
 
   // ✅ Server-side pagination - send page and limit to API
   const { data, isLoading, refetch } = useGetUsersQuery({
@@ -166,7 +178,7 @@ const AdminUsers = () => {
                     <td className="py-3 px-4 text-text-light text-sm">
                       {new Date(user.createdAt).toLocaleDateString()}
                     </td>
-                    <td className="py-3 px-4">
+                    <td className="py-3 px-4 flex gap-2">
                       <button
                         onClick={() => handleToggleStatus(user._id)}
                         className={`px-3 py-1 rounded-lg text-sm font-medium transition-colors ${
@@ -187,6 +199,15 @@ const AdminUsers = () => {
                           </span>
                         )}
                       </button>
+                      {user.role !== 'admin' && (
+                        <button
+                          onClick={() => handleDelete(user)}
+                          data-testid="admin-delete-user"
+                          className="px-3 py-1 rounded-lg text-sm font-medium bg-gray-100 text-red-700 hover:bg-red-100"
+                        >
+                          Delete
+                        </button>
+                      )}
                     </td>
                   </tr>
                 ))}

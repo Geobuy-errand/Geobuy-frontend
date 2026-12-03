@@ -53,6 +53,13 @@ export const authApi = baseApi.injectEndpoints({
       query: () => '/auth/me',
       providesTags: ['User'],
     }),
+    getAccountDeletionCheck: builder.query({
+      query: () => '/users/me/deletion-check',
+      keepUnusedDataFor: 0,
+    }),
+    deleteMyAccount: builder.mutation({
+      query: (password) => ({ url: '/users/me', method: 'DELETE', body: { password } }),
+    }),
   }),
   overrideExisting: true,
   // reducerPath: 'authApi',
@@ -66,4 +73,6 @@ export const {
   useRegisterErrandRunnerMutation,
   useLogoutMutation,
   useGetCurrentUserQuery,
+  useLazyGetAccountDeletionCheckQuery,
+  useDeleteMyAccountMutation,
 } = authApi;
