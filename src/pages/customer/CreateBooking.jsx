@@ -5,6 +5,7 @@ import { useCreateErrandMutation } from "../../redux/services/errandApi";
 import AddressAutocomplete from "../../components/AddressAutocomplete";
 import { toast } from "react-hot-toast";
 import http from "../../services/http";
+import ClosestRunnerCard from "../../components/errands/ClosestRunnerCard";
 import useCountry from "../../hooks/useCountry";
 import usePublicPricing from "../../hooks/usePublicPricing";
 import {
@@ -89,6 +90,8 @@ const CreateBooking = () => {
   const [isDistanceCalculated, setIsDistanceCalculated] = useState(false);
   const [showAdvancedOptions, setShowAdvancedOptions] = useState(true);
   const [isPaying, setIsPaying] = useState(false);
+  // Closest runner to the pickup (comes with the price quote)
+  const [closestRunners, setClosestRunners] = useState(null);
   const quoteSeq = useRef(0);
 
   const quotePayload = () => ({
@@ -117,6 +120,7 @@ const CreateBooking = () => {
       setDistanceAccuracy(b.distance.accuracy);
       setDistancePrecision(b.distance.precision || "");
       setIsSubscribed(Boolean(b.subscription?.isSubscribed));
+      setClosestRunners(data.runners || null);
       setPriceEstimate({
         baseFee: b.baseFee,
         distanceFee: b.distanceFee,
@@ -542,6 +546,9 @@ const CreateBooking = () => {
             </div>
           )}
         </div>
+
+        {/* Closest runner to the pickup — there is always someone to show */}
+        {isDistanceCalculated && !isCalculating && !distanceError && <ClosestRunnerCard data={closestRunners} />}
 
         {/* Price Estimate */}
         <div className="card">

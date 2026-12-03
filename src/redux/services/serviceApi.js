@@ -174,6 +174,12 @@ export const serviceApi = baseApi.injectEndpoints({
       invalidatesTags: ['Service'],
     }),
 
+    // Provider turns down a request they were invited to (before quoting)
+    declineServiceRequest: builder.mutation({
+      query: (id) => ({ url: `/services/request/${id}/decline`, method: 'PUT' }),
+      invalidatesTags: ['Service'],
+    }),
+
     // Provider accepts the customer's counter-offer — the job is booked at that price
     acceptCounterOffer: builder.mutation({
       query: ({ quoteId }) => ({
@@ -245,6 +251,7 @@ export const {
   useRejectQuoteMutation,
   useNegotiateQuoteMutation,
   useAcceptCounterOfferMutation,
+  useDeclineServiceRequestMutation,
 
   // Provider Actions
   useStartServiceRequestMutation,

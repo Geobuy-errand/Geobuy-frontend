@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { useGetProviderServiceRequestsQuery, useSubmitQuoteMutation } from '../../redux/services/serviceApi'
+import { useGetProviderServiceRequestsQuery, useSubmitQuoteMutation, useDeclineServiceRequestMutation } from '../../redux/services/serviceApi'
 import { toast } from 'react-hot-toast'
 import { FaMapMarkerAlt, FaClock, FaSearch, FaUser, FaArrowRight } from 'react-icons/fa'
 import useCountry from '../../hooks/useCountry'
@@ -27,6 +27,17 @@ const ServiceProviderAvailableJobs = () => {
   const needsIdentity = identity?.required && !identity?.verified
 
   const [submitQuote, { isLoading: isSubmitting }] = useSubmitQuoteMutation()
+  const [declineRequest, { isLoading: isDeclining }] = useDeclineServiceRequestMutation()
+  const handleDecline = async (request) => {
+    if (!window.confirm(`Decline this ${request.serviceType || 'request'}? It will leave your list and the customer can invite someone else.`)) return
+    try {
+      await declineRequest(request._id).unwrap()
+      toast.success('Request declined')
+      refetch()
+    } catch (error) {
+      toast.error(error.data?.message || 'Could not decline the request')
+    }
+  }
   const [searchTerm, setSearchTerm] = useState('')
   const [filterCategory, setFilterCategory] = useState('all')
   const [showQuoteModal, setShowQuoteModal] = useState(false)
@@ -219,15 +230,25 @@ const ServiceProviderAvailableJobs = () => {
                     </p>
                   )}
                   {request.providerStage === 'pending_quote' ? (
-                    <button
-                      onClick={() => handleOpenQuoteModal(request)}
-                      disabled={needsIdentity}
-                      title={needsIdentity ? 'Verify your identity first' : undefined}
-                      className="btn-primary text-sm py-2 px-6 w-full md:w-auto disabled:opacity-50"
-                      data-testid="open-quote"
-                    >
-                      Submit Quote
-                    </button>
+                    <div className="flex gap-2 w-full md:w-auto">
+                      <button
+                        onClick={() => handleDecline(request)}
+                        disabled={isDeclining}
+                        className="btn-outline text-sm py-2 px-4 disabled:opacity-50"
+                        data-testid="decline-request"
+                      >
+                        Decline
+                      </button>
+                      <button
+                        onClick={() => handleOpenQuoteModal(request)}
+                        disabled={needsIdentity}
+                        title={needsIdentity ? 'Verify your identity first' : undefined}
+                        className="btn-primary text-sm py-2 px-6 flex-1 md:flex-none disabled:opacity-50"
+                        data-testid="open-quote"
+                      >
+                        Submit Quote
+                      </button>
+                    </div>
                   ) : (
                     <Link
                       to={`/provider/job/${request._id}`}

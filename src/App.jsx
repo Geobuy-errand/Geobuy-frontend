@@ -76,6 +76,7 @@ import ChatEscalation from "./pages/admin/ChatEscalation";
 import ChatbotWidget from "./components/chat/ChatbotWidget";
 import Subscription from "./pages/Subscription";
 import SubscriptionSuccess from "./pages/SubscriptionSuccess";
+import PaymentResult from "./pages/PaymentResult";
 import AdminSubscriptions from "./pages/admin/AdminSubscription";
 import SubscriptionPlans from "./pages/admin/SubscriptionPlan";
 import ErrandRunnerDashboard from "./pages/errand-runner/ErrandRunnerDashboard";
@@ -288,6 +289,17 @@ function App() {
           <Route index element={<Subscription />} />
           <Route path="success" element={<SubscriptionSuccess />} />
           <Route path="cancel" element={<Subscription />} />
+        </Route>
+        {/* Every payment (Paystack / Stripe) returns here */}
+        <Route
+          path="payment"
+          element={
+            <ProtectedRoute allowedRoles={["customer", "provider", "errand_runner"]}>
+              <DashboardLayout />
+            </ProtectedRoute>
+          }
+        >
+          <Route path="result" element={<PaymentResult />} />
         </Route>
         {/* 404 */}
         <Route path="*" element={<NotFound />} />

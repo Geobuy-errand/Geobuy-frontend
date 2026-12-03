@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 import IdentityBanner from '../../components/verification/IdentityBanner'
 import { useGetIdentityStatusQuery } from '../../redux/services/identityApi'
-import { useGetAvailableErrandsQuery, useAcceptErrandMutation } from '../../redux/services/errandApi'
+import { useGetAvailableErrandsQuery, useAcceptErrandMutation, useDeclineErrandMutation } from '../../redux/services/errandApi'
 import { useGetErrandRunnerProfileQuery } from '../../redux/services/errandRunnerApi'
 import { toast } from 'react-hot-toast'
 import { 
@@ -19,6 +19,17 @@ const ErrandAvailableJobs = () => {
   const { data: jobs, isLoading, refetch } = useGetAvailableErrandsQuery(undefined, { pollingInterval: 30000, refetchOnFocus: true })
   const { data: profile } = useGetErrandRunnerProfileQuery()
   const [acceptErrand, { isLoading: isAccepting }] = useAcceptErrandMutation()
+  const [declineErrand, { isLoading: isDeclining }] = useDeclineErrandMutation()
+  const handleDecline = async (jobId) => {
+    if (!window.confirm("Decline this errand? It will disappear from your list and we'll offer it to another runner.")) return
+    try {
+      await declineErrand(jobId).unwrap()
+      toast.success('Errand declined')
+      refetch()
+    } catch (error) {
+      toast.error(error.data?.message || 'Could not decline the errand')
+    }
+  }
   const [searchTerm, setSearchTerm] = useState('')
   const [filterService, setFilterService] = useState('all')
   const [sortBy, setSortBy] = useState('nearest')
@@ -248,11 +259,21 @@ const ErrandAvailableJobs = () => {
                         <p className="text-xs text-yellow-600 mt-1">You will be notified once payment is confirmed</p>
                       </div>
                     ) : (
-                      // ✅ Show accept button (only if paid)
+                      // Accept or decline (only once paid)
+                      <div className="w-full flex gap-2">
+                      <button
+                        onClick={() => handleDecline(job._id)}
+                        disabled={isDeclining || isAccepting}
+                        data-testid="decline-errand"
+                        className="btn-outline text-sm md:text-base py-2.5 md:py-3 px-4 rounded-xl disabled:opacity-50"
+                      >
+                        Decline
+                      </button>
                       <button
                         onClick={() => handleAccept(job._id)}
-                        disabled={isAccepting}
-                        className="w-full btn-primary text-sm md:text-base py-2.5 md:py-3 px-4 flex items-center justify-center space-x-2 disabled:opacity-50 rounded-xl"
+                        disabled={isAccepting || isDeclining}
+                        data-testid="accept-errand"
+                        className="flex-1 btn-primary text-sm md:text-base py-2.5 md:py-3 px-4 flex items-center justify-center space-x-2 disabled:opacity-50 rounded-xl"
                       >
                         {isAccepting ? (
                           <>
@@ -267,6 +288,7 @@ const ErrandAvailableJobs = () => {
                           </>
                         )}
                       </button>
+                      </div>
                     )}
                   </div>
                 </div>

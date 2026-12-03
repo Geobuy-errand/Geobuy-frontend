@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
-import { useGetServiceRequestByIdQuery, useStartServiceRequestMutation, useMarkServiceDoneMutation, useSubmitQuoteMutation } from '../../redux/services/serviceApi'
+import { useGetServiceRequestByIdQuery, useStartServiceRequestMutation, useMarkServiceDoneMutation, useSubmitQuoteMutation, useDeclineServiceRequestMutation } from '../../redux/services/serviceApi'
 import NegotiationPanel from '../../components/services/NegotiationPanel'
 import IdentityBanner from '../../components/verification/IdentityBanner'
 import useLiveUpdates from '../../hooks/useLiveUpdates'
@@ -35,6 +35,17 @@ const ServiceProviderJobDetails = () => {
   const needsIdentity = identity?.required && !identity?.verified
   const [submitQuote, { isLoading: submittingQuote }] = useSubmitQuoteMutation()
   const [quoteForm, setQuoteForm] = useState({ amount: '', duration: '', message: '' })
+  const [declineRequest, { isLoading: isDeclining }] = useDeclineServiceRequestMutation()
+  const handleDeclineRequest = async () => {
+    if (!window.confirm('Decline this request? It will leave your list and the customer can invite someone else.')) return
+    try {
+      await declineRequest(id).unwrap()
+      toast.success('Request declined')
+      navigate('/provider/available-jobs')
+    } catch (error) {
+      toast.error(error.data?.message || 'Could not decline the request')
+    }
+  }
 
   // Counter-offers, bookings and payments show up without reloading
   useLiveUpdates(['negotiation-update', 'quote-accepted', 'service-paid', 'funds-released'], (name, data) => {
@@ -211,7 +222,7 @@ const ServiceProviderJobDetails = () => {
           <h2 className="text-lg font-semibold text-text mb-3">Your quote</h2>
           {!myQuote ? (
             request.canQuote === false ? (
-              <p className="text-sm text-text-light">You can't quote on this request.</p>
+              <p className="text-sm text-text-light">{request.declinedByMe ? 'You declined this request.' : "You can't quote on this request."}</p>
             ) : (
               <form onSubmit={handleSubmitQuote} className="space-y-3" data-testid="provider-quote-form">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -229,9 +240,14 @@ const ServiceProviderJobDetails = () => {
                 <textarea rows="2" value={quoteForm.message} onChange={(e) => setQuoteForm((f) => ({ ...f, message: e.target.value }))}
                   className="input-field resize-none" placeholder="Message to the customer (optional)" />
                 {request.budget != null && <p className="text-xs text-text-lighter">Customer's budget: {format(request.budget)}</p>}
-                <button type="submit" disabled={submittingQuote || needsIdentity} className="btn-primary text-sm py-2 px-5 disabled:opacity-50" data-testid="quote-submit">
-                  {submittingQuote ? 'Sending…' : 'Send quote'}
-                </button>
+                <div className="flex flex-wrap gap-2">
+                  <button type="submit" disabled={submittingQuote || needsIdentity} className="btn-primary text-sm py-2 px-5 disabled:opacity-50" data-testid="quote-submit">
+                    {submittingQuote ? 'Sending…' : 'Send quote'}
+                  </button>
+                  <button type="button" onClick={handleDeclineRequest} disabled={isDeclining} className="btn-outline text-sm py-2 px-5 disabled:opacity-50" data-testid="decline-request">
+                    Decline request
+                  </button>
+                </div>
               </form>
             )
           ) : myQuote.status === 'rejected' ? (

@@ -103,22 +103,18 @@ const ErrandTracking = () => {
   };
 
   const statusSteps = [
-    { key: "pending", label: "Pending", icon: FaCircle },
-    { key: "accepted", label: "Accepted", icon: FaCheckCircle },
-    { key: "en_route", label: "En Route", icon: FaLocationArrow },
+    { key: "pending", label: errand?.paymentStatus === "pending" ? "Waiting for payment" : "Paid — finding a runner", icon: FaCircle },
+    { key: "accepted", label: "Runner accepted", icon: FaCheckCircle },
+    { key: "en_route", label: "On the way", icon: FaLocationArrow },
     { key: "collected", label: "Collected", icon: FaBox },
     { key: "delivered", label: "Delivered", icon: FaCheckCircle },
+    { key: "completed", label: "Completed", icon: FaCheckCircle },
   ];
 
+  // (completed used to fall back to step 0 and show as "Pending")
   const getCurrentStepIndex = () => {
-    const statusMap = {
-      pending: 0,
-      accepted: 1,
-      en_route: 2,
-      collected: 3,
-      delivered: 4,
-    };
-    return statusMap[errand?.status] || 0;
+    const i = statusSteps.findIndex((s) => s.key === errand?.status);
+    return i === -1 ? 0 : i;
   };
 
   // ============================================================
@@ -543,7 +539,13 @@ const ErrandTracking = () => {
           ) : (
             <p className="text-sm text-text-light">
               {errand.status === "pending"
-                ? "Paid — we're finding a runner near you."
+                ? (() => {
+                    // Runners alerted after payment, closest first
+                    const alerted = [...(errand.matchedProviders || [])].sort((x, y) => (x.distance ?? 1e9) - (y.distance ?? 1e9));
+                    if (!alerted.length) return "Paid — we're finding a runner for you.";
+                    const near = alerted[0];
+                    return `Paid — we've alerted ${alerted.length} runner${alerted.length === 1 ? "" : "s"}${near.distanceText ? `; the closest is ${near.distanceText} from your pickup` : ""}${near.isNearby === false && near.distance > 10 ? " (a little further than usual, so it may take longer)" : ""}. The first to accept takes your errand.`;
+                  })()
                 : errand.status === "accepted"
                 ? `${errand.providerId?.fullName || "Your runner"} has accepted and will set off soon.`
                 : errand.status === "en_route"

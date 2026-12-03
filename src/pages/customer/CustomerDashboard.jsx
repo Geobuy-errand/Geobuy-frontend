@@ -12,6 +12,8 @@ import {
   ERRAND_VIEWS,
   SERVICE_VIEWS,
   customerErrandAction,
+  errandStatusText,
+  errandTitle,
   customerErrandPath,
   customerServiceAction,
   customerServicePath,
@@ -45,11 +47,11 @@ const CustomerDashboard = () => {
   const errandItem = (e) => ({
     key: `e-${e._id}`,
     to: customerErrandAction(e)?.to || customerErrandPath(e),
-    title: `Errand #${e.errandId || ''} ${e.serviceType ? `· ${label(e.serviceType)}` : ''}`,
+    title: `${errandTitle(e)} · #${e.errandId || ''}`,
     subtitle: [e.pickup?.address, e.dropoff?.address].filter(Boolean).join(' → '),
     amount: e.total != null ? format(e.total) : null,
     action: customerErrandAction(e),
-    status: label(e.status),
+    status: errandStatusText(e),
   })
   const serviceItem = (r) => ({
     key: `s-${r._id}`,
@@ -78,7 +80,7 @@ const CustomerDashboard = () => {
     .map(({ action, ...rest }) => rest) // recent shows status only
 
   const openErrands = allErrands.filter(ERRAND_VIEWS.open).length
-  const activeErrands = allErrands.filter((e) => ERRAND_VIEWS.active(e) || ERRAND_VIEWS.finding(e)).length
+  const activeErrands = allErrands.filter(ERRAND_VIEWS.ongoing).length
   const openServices = allServices.filter(SERVICE_VIEWS.open).length
   const completed = allErrands.filter(ERRAND_VIEWS.completed).length + allServices.filter(SERVICE_VIEWS.completed).length
 
@@ -106,7 +108,7 @@ const CustomerDashboard = () => {
       {/* Stats — each opens the matching list */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 mb-6">
         <StatLink to="#needs-action" label="Needs your action" value={needsAction.length} icon={FaBell} tone={needsAction.length ? 'yellow' : 'green'} hint={needsAction.length ? 'Tap to see' : 'All caught up'} testId="stat-needs-action" />
-        <StatLink to="/customer/bookings?view=active" label="Errands in progress" value={activeErrands} icon={FaRunning} tone="blue" hint={`${openErrands} open`} testId="stat-errands-active" />
+        <StatLink to="/customer/bookings?view=ongoing" label="Errands in progress" value={activeErrands} icon={FaRunning} tone="blue" hint={`${openErrands} open`} testId="stat-errands-active" />
         <StatLink to="/customer/service-history?view=open" label="Service requests" value={openServices} icon={FaTools} tone="purple" hint="open" testId="stat-services-open" />
         <StatLink to="/customer/bookings?view=completed" label="Completed" value={completed} icon={FaCheckCircle} tone="green" testId="stat-completed" />
       </div>
@@ -124,7 +126,7 @@ const CustomerDashboard = () => {
           title="In progress"
           items={inProgress.slice(0, 6)}
           empty="No errands or jobs in progress."
-          viewAllTo="/customer/bookings?view=active"
+          viewAllTo="/customer/bookings?view=ongoing"
         />
       </div>
 

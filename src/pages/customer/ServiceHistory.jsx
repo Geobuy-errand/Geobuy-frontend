@@ -14,8 +14,10 @@ const ServiceHistory = () => {
   const { data: requests, isLoading } = useGetServiceRequestsQuery(undefined, { pollingInterval: 30000, refetchOnFocus: true })
 
   const filteredRequests = requests?.filter(req => {
-    const matchesSearch = req.serviceType?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          req.requestId?.toLowerCase().includes(searchTerm.toLowerCase())
+    // An empty search matches everything (requests without a service type used to vanish)
+    const q = searchTerm.trim().toLowerCase()
+    const matchesSearch = !q || [req.serviceType, req.requestId, req.category, req.description, req.location?.address]
+      .filter(Boolean).some((v) => String(v).toLowerCase().includes(q))
     const matchesFilter = matchesServiceView(req, filter)
     return matchesSearch && matchesFilter
   })
@@ -83,7 +85,10 @@ const ServiceHistory = () => {
         </div>
       ) : filteredRequests?.length === 0 ? (
         <div className="text-center py-12">
-          <p className="text-text-light">No service requests found</p>
+          <p className="text-text-light">{(requests || []).length ? 'No service requests match this filter.' : "You haven't requested any services yet."}</p>
+          {(requests || []).length > 0 && filter !== 'all' && (
+            <button onClick={() => setFilter('all')} className="text-primary hover:underline mt-2">Show all {requests.length}</button>
+          )}
           <Link to="/find-services" className="text-primary hover:underline mt-2 inline-block">
             Find Services
           </Link>

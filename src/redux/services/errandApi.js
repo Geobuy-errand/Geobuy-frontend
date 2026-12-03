@@ -22,6 +22,11 @@ export const errandApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: ['Errand'],
     }),
+    // Runner turns an errand down — the next closest runner is alerted instead
+    declineErrand: builder.mutation({
+      query: (id) => ({ url: `/errands/${id}/decline`, method: 'PUT' }),
+      invalidatesTags: ['Errand'],
+    }),
     acceptErrand: builder.mutation({
       query: (id) => ({
         url: `/errands/${id}/accept`,
@@ -66,6 +71,7 @@ export const {
   useGetAvailableErrandsQuery,
   useCreateErrandMutation,
   useAcceptErrandMutation,
+  useDeclineErrandMutation,
   useUpdateErrandStatusMutation,
   useGetErrandsByStatusQuery,
   useGetErrandStatsQuery,

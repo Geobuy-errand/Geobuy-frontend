@@ -1,121 +1,176 @@
 import React, { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { ERRAND_VIEW_LABELS, matchesErrandView, customerErrandAction, customerErrandPath } from '../../utils/jobStages'
-import { useGetBookingsQuery } from '../../redux/services/bookingApi'
-import { FaSearch, FaFilter } from 'react-icons/fa'
+import { FaSearch, FaPlus, FaArrowRight } from 'react-icons/fa'
+import { useGetErrandsQuery } from '../../redux/services/errandApi'
 import useCountry from '../../hooks/useCountry'
+import useLiveUpdates from '../../hooks/useLiveUpdates'
+import {
+  matchesErrandView,
+  customerErrandAction,
+  customerErrandPath,
+  ERRAND_STAGES,
+  errandStageIndex,
+  errandStatusText,
+  errandTitle,
+} from '../../utils/jobStages'
+
+// Quick filters shown as chips (the dashboard links here with ?view=…)
+const CHIPS = [
+  ['all', 'All'],
+  ['ongoing', 'In progress'],
+  ['needs_payment', 'Waiting for payment'],
+  ['to_confirm', 'To confirm'],
+  ['completed', 'Completed'],
+  ['cancelled', 'Cancelled'],
+]
+const OTHER_VIEWS = { finding: 'Finding a runner', active: 'Runner on the job', open: 'All open' }
+
+const label = (s) => (s ? String(s).replace(/_/g, ' ') : '')
+
+function StageBar({ errand }) {
+  const idx = errandStageIndex(errand)
+  if (errand.status === 'cancelled') return <p className="text-xs text-red-600 mt-2">Cancelled</p>
+  return (
+    <div className="mt-3" aria-label={`Stage: ${errandStatusText(errand)}`}>
+      <div className="flex gap-1" data-testid="errand-stage-bar">
+        {ERRAND_STAGES.map((s, i) => (
+          <span key={s.key} title={s.label} className={`h-1.5 flex-1 rounded-full ${i <= idx ? 'bg-primary' : 'bg-gray-200'}`} />
+        ))}
+      </div>
+      <p className="text-xs text-text-light mt-1.5">{errandStatusText(errand)}</p>
+    </div>
+  )
+}
 
 const BookingHistory = () => {
-  const { format, country: userCountry, distanceUnitLabel } = useCountry()
-  const { data: bookings, isLoading } = useGetBookingsQuery()
+  const { format } = useCountry()
   const [params, setParams] = useSearchParams()
-  const filter = params.get('view') || 'all'
-  const setFilter = (v) => setParams(v === 'all' ? {} : { view: v }, { replace: true })
+  const view = params.get('view') || 'all'
+  const setView = (v) => setParams(v === 'all' ? {} : { view: v }, { replace: true })
   const [searchTerm, setSearchTerm] = useState('')
 
-  const filteredBookings = bookings?.filter(booking => {
-    const matchesStatus = matchesErrandView(booking, filter)
-    const matchesSearch = booking.serviceType?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          booking.bookingId?.toLowerCase().includes(searchTerm.toLowerCase())
-    return matchesStatus && matchesSearch
-  })
+  // Same data as the dashboard, kept fresh
+  const { data, isLoading, isError, refetch } = useGetErrandsQuery(undefined, { pollingInterval: 30000, refetchOnFocus: true })
+  useLiveUpdates(['errand-status-updated', 'errand-accepted', 'payment-succeeded'], () => refetch())
 
-  const getStatusColor = (status) => {
-    switch (status) {
-      case 'completed': return 'bg-green-100 text-green-700'
-      case 'pending': return 'bg-yellow-100 text-yellow-700'
-      case 'accepted': return 'bg-blue-100 text-blue-700'
-      case 'in_progress': return 'bg-purple-100 text-purple-700'
-      case 'cancelled': return 'bg-red-100 text-red-700'
-      default: return 'bg-gray-100 text-gray-700'
-    }
-  }
+  const errands = Array.isArray(data) ? data : data?.errands || []
+  const q = searchTerm.trim().toLowerCase()
+  const matchesSearch = (e) =>
+    !q ||
+    [e.serviceType, e.errandId, e.taskDetails, e.pickup?.address, e.dropoff?.address]
+      .filter(Boolean)
+      .some((v) => String(v).toLowerCase().includes(q))
+
+  const shown = errands
+    .filter((e) => matchesErrandView(e, view) && matchesSearch(e))
+    .sort((a, b) => new Date(b.updatedAt || b.createdAt) - new Date(a.updatedAt || a.createdAt))
+  const countFor = (v) => errands.filter((e) => matchesErrandView(e, v)).length
+  const viewName = CHIPS.find(([k]) => k === view)?.[1] || OTHER_VIEWS[view] || label(view)
 
   return (
     <div>
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6">
-        <h1 className="text-2xl md:text-3xl font-bold text-text">Booking History</h1>
-        <Link to="/customer/create-errand" className="btn-primary text-sm py-2 mt-4 md:mt-0">
-          New Booking
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 mb-6">
+        <h1 className="text-2xl md:text-3xl font-bold text-text">My errands</h1>
+        <Link to="/customer/create-errand" className="btn-primary text-sm py-2 flex items-center gap-2">
+          <FaPlus /> New errand
         </Link>
       </div>
 
-      {/* Filters */}
-      <div className="flex flex-col md:flex-row gap-4 mb-6">
-        <div className="flex-1 relative">
-          <FaSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-text-lighter" />
-          <input
-            type="text"
-            placeholder="Search bookings..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="input-field pl-10"
-          />
-        </div>
-        <div className="flex items-center space-x-2">
-          <FaFilter className="text-text-lighter" />
-          <select
-            value={filter}
-            onChange={(e) => setFilter(e.target.value)}
-            className="input-field py-2 w-48"
-            data-testid="errand-view-filter"
+      {/* Filter chips */}
+      <div className="flex gap-2 overflow-x-auto pb-2 mb-4 -mx-1 px-1" role="tablist">
+        {CHIPS.map(([k, name]) => (
+          <button
+            key={k}
+            role="tab"
+            aria-selected={view === k}
+            onClick={() => setView(k)}
+            data-testid={`errand-chip-${k}`}
+            className={`px-3 py-1.5 rounded-full text-sm whitespace-nowrap ${view === k ? 'bg-primary text-white' : 'bg-gray-100 text-text-light hover:bg-gray-200'}`}
           >
-            <option value="all">All</option>
-            {Object.entries(ERRAND_VIEW_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-          </select>
-        </div>
+            {name} ({k === 'all' ? errands.length : countFor(k)})
+          </button>
+        ))}
       </div>
 
-      {/* Bookings List */}
+      <div className="relative mb-6">
+        <FaSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-text-lighter" />
+        <input
+          type="text"
+          placeholder="Search by errand number, address or task…"
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+          className="input-field pl-10"
+        />
+      </div>
+
       {isLoading ? (
         <div className="space-y-4">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="card">
-              <div className="skeleton h-20 rounded-xl"></div>
-            </div>
+            <div key={i} className="card"><div className="skeleton h-20 rounded-xl" /></div>
           ))}
         </div>
-      ) : filteredBookings?.length === 0 ? (
+      ) : isError ? (
         <div className="text-center py-12">
-          <p className="text-text-light">No bookings found.</p>
-          <Link to="/customer/create-errand" className="text-primary hover:underline mt-2 inline-block">
-            Create your first booking
-          </Link>
+          <p className="text-text-light">We couldn't load your errands.</p>
+          <button onClick={refetch} className="text-primary hover:underline mt-2">Try again</button>
+        </div>
+      ) : shown.length === 0 ? (
+        <div className="text-center py-12" data-testid="errands-empty">
+          {errands.length === 0 ? (
+            <>
+              <p className="text-text-light">You haven't created any errands yet.</p>
+              <Link to="/customer/create-errand" className="text-primary hover:underline mt-2 inline-block">Create your first errand</Link>
+            </>
+          ) : (
+            <>
+              <p className="text-text-light">No errands {q ? 'match your search' : `in “${viewName}”`}.</p>
+              <button onClick={() => { setView('all'); setSearchTerm('') }} className="text-primary hover:underline mt-2">
+                Show all {errands.length} errand{errands.length === 1 ? '' : 's'}
+              </button>
+            </>
+          )}
         </div>
       ) : (
-        <div className="space-y-4">
-          {filteredBookings?.map((booking) => (
-            <Link
-              key={booking._id}
-              to={customerErrandAction(booking)?.to || customerErrandPath(booking)}
-              className="card hover:shadow-large transition-shadow block"
-            >
-              <div className="flex flex-col md:flex-row justify-between items-start md:items-center">
-                <div className="flex-1">
-                  <div className="flex items-center space-x-3">
-                    <h3 className="font-semibold text-text">{booking.serviceType}</h3>
-                    <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(booking.status)}`}>
-                      {booking.status}
-                    </span>
+        <div className="space-y-3" data-testid="errand-list">
+          {shown.map((e) => {
+            const action = customerErrandAction(e)
+            return (
+              <Link
+                key={e._id}
+                to={action?.to || customerErrandPath(e)}
+                data-testid="errand-card"
+                className="card block hover:shadow-large transition-shadow"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="font-semibold text-text truncate">
+                      {errandTitle(e)} <span className="text-text-lighter font-normal text-sm">#{e.errandId}</span>
+                    </p>
+                    <p className="text-sm text-text-light truncate">
+                      {[e.pickup?.address, e.dropoff?.address].filter(Boolean).join(' → ')}
+                    </p>
+                    {e.preferredDate && (
+                      <p className="text-xs text-text-lighter mt-0.5">
+                        {new Date(e.preferredDate).toLocaleDateString()}{e.preferredTime ? ` at ${e.preferredTime}` : ''}
+                        {e.providerId?.fullName ? ` · Runner: ${e.providerId.fullName}` : ''}
+                      </p>
+                    )}
                   </div>
-                  <p className="text-sm text-text-light mt-1">
-                    {booking.pickup?.address}
-                  </p>
-                  <p className="text-sm text-text-light">
-                    {new Date(booking.preferredDate).toLocaleDateString()} at {booking.preferredTime}
-                  </p>
+                  <div className="text-right flex-shrink-0">
+                    <p className="font-bold text-primary">{format(e.total ?? e.subtotal)}</p>
+                    {action ? (
+                      <span className={`inline-block mt-1 px-2.5 py-1 rounded-full text-xs font-medium ${action.tone === 'warning' ? 'bg-yellow-100 text-yellow-800' : 'bg-primary text-white'}`}>
+                        {action.label}
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 mt-1 text-xs text-primary">Track <FaArrowRight /></span>
+                    )}
+                  </div>
                 </div>
-                <div className="flex items-center space-x-4 mt-4 md:mt-0">
-                  <span className="text-lg font-bold text-primary">
-                    {format(booking.subtotal)}
-                  </span>
-                  <span className="text-sm text-text-light">
-                    #{booking.errandId}
-                  </span>
-                </div>
-              </div>
-            </Link>
-          ))}
+                <StageBar errand={e} />
+              </Link>
+            )
+          })}
         </div>
       )}
     </div>

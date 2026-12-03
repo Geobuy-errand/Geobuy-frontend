@@ -55,7 +55,7 @@ const Subscription = () => {
     try {
       const result = await createCheckout({
         planId,
-        successUrl: `${window.location.origin}/${user?.role || 'customer'}/subscriptions/success`,
+        successUrl: `${window.location.origin}/payment/result?kind=subscription`,
         cancelUrl: `${window.location.origin}/${user?.role || 'customer'}/subscriptions/cancel`,
       }).unwrap()
 

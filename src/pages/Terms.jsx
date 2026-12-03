@@ -9,7 +9,7 @@ const Terms = () => {
       <div className="container-custom max-w-4xl">
         <div className="card">
           <h1 className="text-3xl font-bold text-text mb-6">Terms of Service</h1>
-          <p className="text-text-light mb-6">Last updated: January 2024</p>
+          <p className="text-text-light mb-6">Last updated: January 2027</p>
 
           <section className="mb-8">
             <h2 className="text-xl font-semibold text-text mb-3">1. Acceptance of Terms</h2>

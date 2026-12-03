@@ -2,6 +2,42 @@
 // and which detail page continues the process. Used by the dashboards and
 // the list pages so the numbers, filters and links always agree.
 
+// Stages an errand goes through, for progress trackers
+export const ERRAND_STAGES = [
+  { key: 'paid', label: 'Paid' },
+  { key: 'accepted', label: 'Runner accepted' },
+  { key: 'en_route', label: 'On the way' },
+  { key: 'collected', label: 'Collected' },
+  { key: 'delivered', label: 'Delivered' },
+  { key: 'completed', label: 'Completed' },
+]
+export function errandStageIndex(e) {
+  if (!e || e.status === 'cancelled') return -1
+  if (e.status === 'pending') return e.paymentStatus === 'pending' ? -1 : 0
+  return ERRAND_STAGES.findIndex((s) => s.key === e.status)
+}
+/** A readable title: the service type, else what the errand is for, else "Errand". */
+export function errandTitle(e) {
+  const type = e?.serviceType ? String(e.serviceType).replace(/_/g, ' ') : ''
+  if (type) return type.charAt(0).toUpperCase() + type.slice(1)
+  const task = String(e?.taskDetails || e?.description || '').trim()
+  if (task) return task.length > 40 ? `${task.slice(0, 40)}…` : task
+  return 'Errand'
+}
+
+export function errandStatusText(e) {
+  if (!e) return ''
+  if (e.status === 'pending') return e.paymentStatus === 'pending' ? 'Waiting for payment' : 'Paid — finding a runner'
+  return {
+    accepted: 'Runner accepted',
+    en_route: 'Runner on the way to pickup',
+    collected: 'Collected — heading to you',
+    delivered: 'Delivered — please confirm',
+    completed: 'Completed',
+    cancelled: 'Cancelled',
+  }[e.status] || String(e.status).replace(/_/g, ' ')
+}
+
 const id = (v) => String(v?._id || v?.id || v || '')
 export const sameId = (a, b) => !!a && !!b && id(a) === id(b)
 
@@ -10,6 +46,8 @@ export const ERRAND_VIEWS = {
   needs_payment: (e) => e.status === 'pending' && e.paymentStatus === 'pending',
   finding: (e) => e.status === 'pending' && e.paymentStatus !== 'pending',
   active: (e) => ['accepted', 'en_route', 'collected'].includes(e.status),
+  // paid and not finished yet: finding a runner, runner on the job, or delivered awaiting confirmation
+  ongoing: (e) => (e.status === 'pending' && e.paymentStatus !== 'pending') || ['accepted', 'en_route', 'collected', 'delivered'].includes(e.status),
   to_confirm: (e) => e.status === 'delivered',
   open: (e) => !['completed', 'cancelled'].includes(e.status),
   completed: (e) => e.status === 'completed',
@@ -18,9 +56,10 @@ export const ERRAND_VIEWS = {
 
 export const ERRAND_VIEW_LABELS = {
   open: 'All open',
+  ongoing: 'In progress (paid)',
   needs_payment: 'Waiting for payment',
   finding: 'Finding a runner',
-  active: 'In progress',
+  active: 'Runner on the job',
   to_confirm: 'Delivered — confirm',
   completed: 'Completed',
   cancelled: 'Cancelled',
@@ -30,11 +69,11 @@ export const matchesErrandView = (e, view) => !view || view === 'all' || (ERRAND
 
 /** Customer: the next step on an errand, or null if nothing to do. */
 export function customerErrandAction(e) {
-  if (ERRAND_VIEWS.needs_payment(e)) return { label: 'Pay now', tone: 'warning', to: `/customer/booking/${e._id}` }
+  if (ERRAND_VIEWS.needs_payment(e)) return { label: 'Pay now', tone: 'warning', to: `/customer/errand/${e._id}` }
   if (ERRAND_VIEWS.to_confirm(e)) return { label: 'Confirm delivery', tone: 'primary', to: `/customer/errand/${e._id}` }
   return null
 }
-export const customerErrandPath = (e) => (ERRAND_VIEWS.needs_payment(e) || ['completed', 'cancelled'].includes(e.status) ? `/customer/booking/${e._id}` : `/customer/errand/${e._id}`)
+export const customerErrandPath = (e) => `/customer/errand/${e._id}`
 
 /** Runner: the next step on an errand they've accepted. */
 export function runnerErrandAction(e) {
