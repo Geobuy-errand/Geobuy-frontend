@@ -996,26 +996,13 @@ const ErrandTracking = () => {
             {/* Chat with Provider Button */}
             {errand.providerId && (
               <button
-                onClick={async () => {
-                  try {
-                    const response = await http.post(
-                      `/api/chats/errand/${errand._id}/initiate`,
-                      {},
-                      {
-                        withCredentials: true,
-                      }
-                    );
-                    if (response.data.chatId) {
-                      navigate(`/${user?.role}/chat-support`);
-                    }
-                  } catch (error) {
-                    toast.error("Failed to start chat");
-                  }
-                }}
+                // Opens this errand's conversation (was going to the support chat via a broken URL)
+                onClick={() => navigate(user?.role === "errand_runner" ? `/errand-runner/messages?thread=${errand._id}` : `/customer/messages?thread=${errand._id}`)}
+                data-testid="chat-with-runner"
                 className="btn-secondary text-sm py-2 px-4 flex items-center space-x-2 w-full"
               >
                 <FaComments />
-                <span>Chat with Provider</span>
+                <span>Message your runner</span>
               </button>
             )}
 

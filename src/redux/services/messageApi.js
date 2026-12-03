@@ -21,6 +21,11 @@ export const messageApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: ['Message'],
     }),
+    // Everyone this user can message (errands + service bookings), newest first
+    getThreads: builder.query({
+      query: () => '/messages/threads',
+      providesTags: ['Message'],
+    }),
     getUnreadCount: builder.query({
       query: () => '/messages/unread/count',
       providesTags: ['Message'],
@@ -34,4 +39,5 @@ export const {
   useSendMessageMutation,
   useMarkMessageReadMutation,
   useGetUnreadCountQuery,
+  useGetThreadsQuery,
 } = messageApi

@@ -16,7 +16,7 @@ const ChatList = ({ onChatSelect, selectedChatId, filterType = 'all' }) => {
   const loadChats = async () => {
     setIsLoading(true)
     try {
-      const response = await http.get('/api/chats', {
+      const response = await http.get('/chats', {
         withCredentials: true,
       })
       
@@ -37,7 +37,7 @@ const ChatList = ({ onChatSelect, selectedChatId, filterType = 'all' }) => {
   }
 
   const getOtherParticipant = (chat) => {
-    const other = chat.participants?.find(p => p.userId._id !== user._id)
+    const other = (chat.participants || []).find(p => p?.userId && String(p.userId._id || p.userId) !== String(user?._id || user?.id))
     return other?.userId
   }
 

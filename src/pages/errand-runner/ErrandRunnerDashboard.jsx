@@ -102,7 +102,7 @@ const ErrandRunnerDashboard = () => {
         <JobList
           testId="runner-available-list"
           title="Available near you"
-          items={(availableJobs || []).slice(0, 5).map((e) => ({ ...item(e), to: '/errand-runner/available-jobs', action: { label: 'View', tone: 'muted' } }))}
+          items={(availableJobs || []).slice(0, 5).map((e) => ({ ...item(e), to: `/errand-runner/job/${e._id}`, action: { label: 'Accept or decline', tone: 'primary' } }))}
           empty="No errands near you right now."
           viewAllTo="/errand-runner/available-jobs"
         />

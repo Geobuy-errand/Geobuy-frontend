@@ -47,7 +47,7 @@ const ChatSupport = () => {
   const handleCreateSupport = async () => {
     setIsCreatingSupport(true)
     try {
-      const response = await http.post('/api/chats/support/create', 
+      const response = await http.post('/chats/support/create', 
         { 
           category: 'general',
           priority: 'medium',

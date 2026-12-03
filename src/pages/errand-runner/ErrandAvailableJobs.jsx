@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 import IdentityBanner from '../../components/verification/IdentityBanner'
 import { useGetIdentityStatusQuery } from '../../redux/services/identityApi'
-import { useGetAvailableErrandsQuery, useAcceptErrandMutation, useDeclineErrandMutation } from '../../redux/services/errandApi'
+import { useGetAvailableErrandsQuery, useAcceptErrandMutation, useDeclineErrandMutation, useGetErrandsQuery } from '../../redux/services/errandApi'
 import { useGetErrandRunnerProfileQuery } from '../../redux/services/errandRunnerApi'
 import { toast } from 'react-hot-toast'
 import { 
@@ -20,6 +20,9 @@ const ErrandAvailableJobs = () => {
   const { data: profile } = useGetErrandRunnerProfileQuery()
   const [acceptErrand, { isLoading: isAccepting }] = useAcceptErrandMutation()
   const [declineErrand, { isLoading: isDeclining }] = useDeclineErrandMutation()
+  // One errand at a time: the runner must finish the current one first
+  const { data: myErrands } = useGetErrandsQuery(undefined, { pollingInterval: 30000, refetchOnFocus: true })
+  const busyWith = (myErrands || []).find((e) => ['accepted', 'en_route', 'collected'].includes(e.status))
   const handleDecline = async (jobId) => {
     if (!window.confirm("Decline this errand? It will disappear from your list and we'll offer it to another runner.")) return
     try {
@@ -114,6 +117,16 @@ const ErrandAvailableJobs = () => {
       </div>
 
       {needsIdentity && <IdentityBanner status={identity} />}
+      {busyWith && (
+        <Link
+          to={`/errand-runner/job/${busyWith._id}`}
+          data-testid="runner-busy"
+          className="block mb-6 p-4 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100"
+        >
+          <p className="font-semibold">Finish your current errand first</p>
+          <p className="text-sm">You're on errand #{busyWith.errandId}. Once it's delivered you can accept the next one. Tap to continue it →</p>
+        </Link>
+      )}
 
       {/* Filters - Stack on mobile */}
       <div className="flex flex-col md:flex-row gap-3 md:gap-4 mb-4 md:mb-6">
@@ -271,7 +284,8 @@ const ErrandAvailableJobs = () => {
                       </button>
                       <button
                         onClick={() => handleAccept(job._id)}
-                        disabled={isAccepting || isDeclining}
+                        disabled={isAccepting || isDeclining || !!busyWith}
+                        title={busyWith ? 'Finish your current errand first' : undefined}
                         data-testid="accept-errand"
                         className="flex-1 btn-primary text-sm md:text-base py-2.5 md:py-3 px-4 flex items-center justify-center space-x-2 disabled:opacity-50 rounded-xl"
                       >

@@ -170,6 +170,13 @@ const ServiceBookingPanel = ({ request, refetch }) => {
         </div>
       )}
 
+      {/* Message the booked provider */}
+      {request.selectedProviderId && ['provider_selected', 'in_progress', 'awaiting_confirmation', 'completed'].includes(status) && (
+        <Link to={`/customer/messages?thread=${request._id}`} className="btn-outline w-full block text-center py-2" data-testid="message-provider">
+          Message {request.selectedProviderId?.fullName ? request.selectedProviderId.fullName.split(' ')[0] : 'your provider'}
+        </Link>
+      )}
+
       {/* Provider says it's done */}
       {status === 'awaiting_confirmation' && (
         <div className="space-y-3">

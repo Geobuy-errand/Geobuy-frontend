@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useParams, useNavigate, Link } from 'react-router-dom'
 import { useGetServiceRequestByIdQuery, useStartServiceRequestMutation, useMarkServiceDoneMutation, useSubmitQuoteMutation, useDeclineServiceRequestMutation } from '../../redux/services/serviceApi'
 import NegotiationPanel from '../../components/services/NegotiationPanel'
 import IdentityBanner from '../../components/verification/IdentityBanner'
@@ -30,7 +30,7 @@ const ServiceProviderJobDetails = () => {
   const navigate = useNavigate()
   const { user } = useSelector((state) => state.auth)
   const { data: request, isLoading, refetch, error: loadError } = useGetServiceRequestByIdQuery(id, { pollingInterval: 30000 })
-  const { data: messages } = useGetMessagesQuery(id)
+  const { data: messages, refetch: refetchMessages } = useGetMessagesQuery(id, { skip: !request?.isMine })
   const { data: identity } = useGetIdentityStatusQuery()
   const needsIdentity = identity?.required && !identity?.verified
   const [submitQuote, { isLoading: submittingQuote }] = useSubmitQuoteMutation()
@@ -124,7 +124,7 @@ const ServiceProviderJobDetails = () => {
         receiverId: request?.customerId?._id,
       }).unwrap()
       setNewMessage('')
-      toast.success('Message sent')
+      refetchMessages()
     } catch (error) {
       toast.error(error.data?.message || 'Failed to send message')
     }
@@ -347,8 +347,9 @@ const ServiceProviderJobDetails = () => {
             </div>
           </div>
 
-          {/* Messages */}
-          <div className="card">
+          {/* Messages with the customer (once you're booked) */}
+          {request.isMine && (
+          <div className="card" data-testid="job-messages">
             <h2 className="text-lg font-semibold text-text mb-4 flex items-center">
               <FaComment className="mr-2" />
               Messages
@@ -360,10 +361,10 @@ const ServiceProviderJobDetails = () => {
                 messages?.map((msg) => (
                   <div
                     key={msg._id}
-                    className={`p-3 rounded-lg ${msg.senderId._id === user._id ? 'bg-primary/10 ml-8' : 'bg-gray-50 mr-8'}`}
+                    className={`p-3 rounded-lg ${String(msg.senderId?._id || msg.senderId) === String(user?._id || user?.id) ? 'bg-primary/10 ml-8' : 'bg-gray-50 mr-8'}`}
                   >
                     <div className="flex justify-between items-start">
-                      <span className="font-medium text-sm text-text">{msg.senderId.fullName}</span>
+                      <span className="font-medium text-sm text-text">{msg.senderId?.fullName}</span>
                       <span className="text-xs text-text-lighter">
                         {new Date(msg.createdAt).toLocaleTimeString()}
                       </span>
@@ -385,7 +386,9 @@ const ServiceProviderJobDetails = () => {
                 Send
               </button>
             </form>
+            <Link to={`/provider/messages?thread=${id}`} className="block text-sm text-primary hover:underline mt-3">Open in Messages</Link>
           </div>
+          )}
         </div>
 
         {/* Sidebar */}

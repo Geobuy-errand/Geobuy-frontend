@@ -3,6 +3,9 @@ import { useParams, useNavigate, Link } from "react-router-dom";
 import {
   useGetErrandByIdQuery,
   useUpdateErrandStatusMutation,
+  useAcceptErrandMutation,
+  useDeclineErrandMutation,
+  useGetErrandsQuery,
 } from "../../redux/services/errandApi";
 import {
   useGetMessagesQuery,
@@ -35,7 +38,33 @@ const ErrandJobDetails = () => {
   const navigate = useNavigate();
   const { user } = useSelector((state) => state.auth);
   const { data: errand, isLoading, refetch } = useGetErrandByIdQuery(id);
-  const { data: messages } = useGetMessagesQuery(id);
+  // Not yet taken by anyone: this runner is looking at an offer
+  const isOffer = !!errand && errand.status === "pending" && !errand.providerId;
+  const { data: messages } = useGetMessagesQuery(id, { skip: !errand || isOffer });
+  const { data: myErrands } = useGetErrandsQuery(undefined, { skip: !isOffer });
+  const busyWith = (myErrands || []).find((e) => ["accepted", "en_route", "collected"].includes(e.status));
+  const [acceptErrand, { isLoading: isAccepting }] = useAcceptErrandMutation();
+  const [declineErrand, { isLoading: isDeclining }] = useDeclineErrandMutation();
+  const handleAcceptOffer = async () => {
+    try {
+      await acceptErrand(id).unwrap();
+      toast.success("Errand accepted — it's yours!");
+      refetch();
+    } catch (error) {
+      toast.error(error.data?.message || "Could not accept this errand");
+      refetch();
+    }
+  };
+  const handleDeclineOffer = async () => {
+    if (!window.confirm("Decline this errand? It will disappear from your list and we'll offer it to another runner.")) return;
+    try {
+      await declineErrand(id).unwrap();
+      toast.success("Errand declined");
+      navigate("/errand-runner/available-jobs");
+    } catch (error) {
+      toast.error(error.data?.message || "Could not decline this errand");
+    }
+  };
   const [updateStatus, { isLoading: isUpdating }] =
     useUpdateErrandStatusMutation();
   const [sendMessage, { isLoading: isSending }] = useSendMessageMutation();
@@ -177,12 +206,48 @@ const ErrandJobDetails = () => {
     <div className="space-y-6 p-4 md:p-6">
       {/* Back Button */}
       <button
-        onClick={() => navigate("/errand-runner/accepted-jobs")}
+        onClick={() => navigate(isOffer ? "/errand-runner/available-jobs" : "/errand-runner/accepted-jobs")}
         className="flex items-center space-x-2 text-text-light hover:text-primary transition-colors text-sm md:text-base"
       >
         <FaArrowLeft />
-        <span>Back to Accepted Errands</span>
+        <span>{isOffer ? "Back to Available Errands" : "Back to Accepted Errands"}</span>
       </button>
+
+      {/* New errand offer: accept or decline */}
+      {isOffer && (
+        <div className="card border-2 border-primary/30" data-testid="errand-offer">
+          <p className="font-semibold text-text">New errand{errand.distanceText ? ` · ${errand.distanceText} from you` : ""}</p>
+          <p className="text-sm text-text-light mt-1">
+            You'd earn <strong className="text-text">{format(errand.providerAmount ?? errand.total)}</strong>.{" "}
+            {errand.paymentStatus === "paid" ? "The customer has already paid." : "Waiting for the customer to pay."}
+          </p>
+          {busyWith && (
+            <p className="text-sm text-amber-800 bg-amber-50 rounded-lg p-3 mt-3" data-testid="runner-busy">
+              Finish your current errand{" "}
+              <Link to={`/errand-runner/job/${busyWith._id}`} className="underline font-medium">#{busyWith.errandId}</Link>{" "}
+              before accepting another.
+            </p>
+          )}
+          <div className="flex gap-2 mt-4">
+            <button
+              onClick={handleDeclineOffer}
+              disabled={isDeclining || isAccepting}
+              className="btn-outline py-2.5 px-5 disabled:opacity-50"
+              data-testid="decline-errand"
+            >
+              Decline
+            </button>
+            <button
+              onClick={handleAcceptOffer}
+              disabled={isAccepting || isDeclining || !!busyWith || errand.paymentStatus !== "paid"}
+              className="btn-primary flex-1 py-2.5 disabled:opacity-50"
+              data-testid="accept-errand"
+            >
+              {isAccepting ? "Accepting…" : "Accept errand"}
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Header */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
@@ -435,7 +500,8 @@ const ErrandJobDetails = () => {
             </div>
           </div>
 
-          {/* Messages */}
+          {/* Messages (once the errand is yours) */}
+          {!isOffer && (
           <div className="card">
             <h2 className="text-lg font-semibold text-text mb-4 flex items-center">
               <FaComment className="mr-2" />
@@ -487,6 +553,7 @@ const ErrandJobDetails = () => {
               </button>
             </form>
           </div>
+          )}
         </div>
 
         {/* Sidebar */}

@@ -167,8 +167,8 @@ const WithdrawalsPage = () => {
     if (!hasBank) return toast.error('Please add your bank account first')
 
     try {
-      await requestWithdrawal({ amount: withdrawalAmount }).unwrap()
-      toast.success('Withdrawal request submitted successfully')
+      const res = await requestWithdrawal({ amount: withdrawalAmount }).unwrap()
+      toast.success(res?.message || 'Withdrawal request submitted successfully')
       setAmount('')
       refetchWallet()
     } catch (error) {
@@ -211,7 +211,11 @@ const WithdrawalsPage = () => {
               <p className="text-xs text-text-lighter mt-1">
                 Minimum withdrawal: {wallet ? format(minWithdrawal) : '…'}
                 {maxWithdrawal > 0 && ` • Maximum per request: ${format(maxWithdrawal)}`}
-                {isNigeria ? ' • Paid to your bank via Paystack after approval' : ' • Paid by bank transfer after approval'}
+                {isNigeria
+                  ? wallet?.autoPayouts
+                    ? ' • Sent straight to your bank via Paystack, usually within minutes'
+                    : ' • Paid to your bank via Paystack after approval'
+                  : ' • Paid by bank transfer, usually within 1–2 working days'}
               </p>
             </div>
             <button type="submit" disabled={isLoading || !wallet?.balance || !hasBank} className="w-full btn-primary disabled:opacity-50">

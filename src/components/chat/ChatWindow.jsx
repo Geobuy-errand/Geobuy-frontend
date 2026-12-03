@@ -83,12 +83,12 @@ const ChatWindow = ({ chatId, onClose, onBack }) => {
   const loadMessages = async () => {
     setIsLoading(true)
     try {
-      const response = await http.get(`/api/chats/${chatId}/messages`, {
+      const response = await http.get(`/chats/${chatId}/messages`, {
         withCredentials: true,
       })
       setMessages(response.data)
       // Mark all as read
-      await http.put(`/api/chats/${chatId}/read-all`, {}, {
+      await http.put(`/chats/${chatId}/read-all`, {}, {
         withCredentials: true,
       })
     } catch (error) {
@@ -100,7 +100,7 @@ const ChatWindow = ({ chatId, onClose, onBack }) => {
 
   const loadChatInfo = async () => {
     try {
-      const response = await http.get(`/api/chats`, {
+      const response = await http.get(`/chats`, {
         withCredentials: true,
       })
       const chat = response.data.find(c => c._id === chatId)
@@ -115,7 +115,7 @@ const ChatWindow = ({ chatId, onClose, onBack }) => {
 
     setIsSending(true)
     try {
-      const response = await http.post('/api/chats/send', {
+      const response = await http.post('/chats/send', {
         chatId,
         content: newMessage.trim(),
         messageType: 'text',
@@ -160,7 +160,7 @@ const ChatWindow = ({ chatId, onClose, onBack }) => {
       const fileUrl = uploadResponse.data.fileUrl
       const fileType = file.type.startsWith('image/') ? 'image' : 'file'
 
-      const response = await http.post('/api/chats/send', {
+      const response = await http.post('/chats/send', {
         chatId,
         content: file.name,
         messageType: fileType,
@@ -198,13 +198,13 @@ const ChatWindow = ({ chatId, onClose, onBack }) => {
 
   const getParticipantName = () => {
     if (!chatInfo) return 'User'
-    const other = chatInfo.participants?.find(p => p.userId._id !== user._id)
+    const other = (chatInfo?.participants || []).find(p => p?.userId && String(p.userId._id || p.userId) !== String(user?._id || user?.id))
     return other?.userId?.fullName || 'User'
   }
 
   const getParticipantAvatar = () => {
     if (!chatInfo) return null
-    const other = chatInfo.participants?.find(p => p.userId._id !== user._id)
+    const other = (chatInfo?.participants || []).find(p => p?.userId && String(p.userId._id || p.userId) !== String(user?._id || user?.id))
     return other?.userId?.avatar || null
   }
 

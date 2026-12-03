@@ -396,6 +396,19 @@ const AdminBusinessSetting = () => {
             <label className="flex items-center space-x-3">
               <input
                 type="checkbox"
+                checked={settings.features?.autoPayoutsEnabled !== false}
+                onChange={(e) => handleChange('features', 'autoPayoutsEnabled', e.target.checked)}
+                className="w-5 h-5 text-primary rounded border-gray-300 focus:ring-primary"
+                data-field="features.autoPayoutsEnabled"
+              />
+              <span className="text-sm text-text-light">
+                Pay Nigerian withdrawals automatically (no admin approval)
+                <span className="block text-xs text-text-lighter">Turn off to approve each withdrawal yourself. UK withdrawals are still paid by bank transfer from the admin page.</span>
+              </span>
+            </label>
+            <label className="flex items-center space-x-3">
+              <input
+                type="checkbox"
                 checked={settings.notifications?.emailEnabled !== false}
                 onChange={(e) => handleChange('notifications', 'emailEnabled', e.target.checked)}
                 className="w-5 h-5 text-primary rounded border-gray-300 focus:ring-primary"
