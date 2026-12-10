@@ -48,7 +48,7 @@ const ServiceProviderJobDetails = () => {
   }
 
   // Counter-offers, bookings and payments show up without reloading
-  useLiveUpdates(['negotiation-update', 'quote-accepted', 'service-paid', 'funds-released'], (name, data) => {
+  useLiveUpdates(['negotiation-update', 'quote-accepted', 'service-paid', 'job-paid'], (name, data) => {
     if (data?.serviceRequestId && String(data.serviceRequestId) !== String(id)) return
     if (name === 'negotiation-update' && data?.from === 'customer') toast(data.declined ? 'The customer declined your quote' : 'The customer sent a counter-offer', { icon: '🔄' })
     if (name === 'quote-accepted') toast.success('Booked! Wait for the customer to pay before starting.')
@@ -91,9 +91,9 @@ const ServiceProviderJobDetails = () => {
   }
 
   // Providers can't complete a job themselves — they mark it done and the
-  // customer confirms, which releases the payment to the provider's wallet.
+  // customer confirms, then Geobuy pays the provider straight to their bank.
   const handleComplete = async () => {
-    if (!window.confirm('Mark this job as done? The customer will be asked to confirm, then your earnings go to your wallet.')) return
+    if (!window.confirm('Mark this job as done? The customer will be asked to confirm, then we pay you straight to your bank.')) return
 
     try {
       const res = await markDone(id).unwrap()
@@ -107,8 +107,8 @@ const ServiceProviderJobDetails = () => {
   const awaitingPayment = request?.paymentStatus === 'pending'
   const paymentNote = {
     pending: { text: "Waiting for the customer to pay. Don't start until they have.", cls: 'bg-yellow-50 text-yellow-800' },
-    paid: { text: 'Customer has paid. The money is held securely and added to your wallet when they confirm the job is done.', cls: 'bg-green-50 text-green-800' },
-    released: { text: 'Paid — your earnings are in your wallet and can be withdrawn.', cls: 'bg-green-50 text-green-800' },
+    paid: { text: 'Customer has paid — you can start. We pay you straight to your bank once they confirm the job is done.', cls: 'bg-green-50 text-green-800' },
+    released: { text: 'Job confirmed — we’re paying you. See Earnings for when it reaches your bank.', cls: 'bg-green-50 text-green-800' },
     refunded: { text: 'This booking was cancelled and the customer refunded.', cls: 'bg-gray-50 text-text-light' },
     refund_pending: { text: 'This booking was cancelled; a refund is being processed.', cls: 'bg-gray-50 text-text-light' },
   }[request?.paymentStatus]
@@ -438,7 +438,7 @@ const ServiceProviderJobDetails = () => {
               )}
               {isMine && (
                 <p className="text-xs text-text-lighter">
-                  {request.paymentStatus === 'released' ? 'In your wallet — withdraw any time.' : 'Added to your wallet when the customer confirms the job is done.'}
+                  {request.paymentStatus === 'released' ? 'Paid to your bank — see Earnings.' : 'Paid to your bank once the customer confirms the job is done.'}
                 </p>
               )}
             </div>

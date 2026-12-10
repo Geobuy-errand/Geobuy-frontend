@@ -198,14 +198,14 @@ export const serviceApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: ['Service'],
     }),
-    // Provider: "I've finished" — customer is asked to confirm, then the
-    // provider's wallet is credited.
+    // Provider: "I've finished" — customer is asked to confirm, then Geobuy
+    // pays the provider straight to their bank.
     markServiceDone: builder.mutation({
       query: (id) => ({
         url: `/services/request/${id}/mark-done`,
         method: 'PUT',
       }),
-      invalidatesTags: ['Service', 'Wallet'],
+      invalidatesTags: ['Service', 'Payout'],
     }),
   }),
   overrideExisting: true,

@@ -18,7 +18,7 @@ const ServiceProviderAcceptedJobs = () => {
   const setFilter = (f) => setParams(f === 'all' ? {} : { filter: f }, { replace: true })
   const { user } = useSelector((state) => state.auth)
 
-  useLiveUpdates(['quote-accepted', 'service-paid', 'funds-released', 'negotiation-update'], () => refetch())
+  useLiveUpdates(['quote-accepted', 'service-paid', 'job-paid', 'negotiation-update'], () => refetch())
 
   // Only jobs awarded to THIS provider (the list also contains requests
   // they were invited to that went to someone else).
@@ -43,7 +43,7 @@ const ServiceProviderAcceptedJobs = () => {
   }
 
   const handleComplete = async (jobId) => {
-    if (!window.confirm('Mark this job as done? The customer will be asked to confirm, then your earnings go to your wallet.')) return
+    if (!window.confirm('Mark this job as done? The customer will be asked to confirm, then we pay you straight to your bank.')) return
 
     try {
       const res = await markDone(jobId).unwrap()

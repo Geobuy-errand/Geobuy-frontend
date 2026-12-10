@@ -178,7 +178,7 @@ const ErrandJobDetails = () => {
         description: "Confirm you have delivered the item",
         color: "bg-green-600 hover:bg-green-700",
       },
-      // The customer confirms completion (that's what releases your earnings).
+      // The customer confirms completion (then Geobuy pays the runner).
       // If they don't, it completes automatically after the period set by admin.
       delivered: null,
       completed: null,
@@ -328,7 +328,7 @@ const ErrandJobDetails = () => {
         <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 mb-6">
           <p className="font-medium text-blue-700">Delivered — waiting for the customer to confirm</p>
           <p className="text-sm text-blue-600">
-            Your earnings of {format(errand.providerAmount, errand.currency)} are released to your wallet as soon as the customer confirms,
+            We pay your {format(errand.providerAmount, errand.currency)} straight to your bank as soon as the customer confirms,
             or automatically if they don't respond.
           </p>
         </div>

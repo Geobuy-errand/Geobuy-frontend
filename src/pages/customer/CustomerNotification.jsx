@@ -39,6 +39,8 @@ const CustomerNotifications = () => {
       case 'booking_completed':
         return '🎉'
       case 'payment_released':
+      case 'payout_sent':
+      case 'payout_scheduled':
         return '💰'
       case 'new_message':
         return '💬'

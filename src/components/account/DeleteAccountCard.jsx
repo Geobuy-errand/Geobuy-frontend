@@ -9,8 +9,8 @@ import { logout } from '../../redux/slices/authSlice'
 import { clearAuthToken } from '../../services/authToken'
 
 const linkFor = (role, b) => {
-  if (b.kind === 'wallet' || b.kind === 'withdrawal') {
-    return role === 'provider' ? '/provider/withdrawals' : role === 'errand_runner' ? '/errand-runner/withdrawals' : null
+  if (b.kind === 'payout') {
+    return role === 'provider' ? '/provider/earnings' : role === 'errand_runner' ? '/errand-runner/earnings' : null
   }
   if (b.kind === 'errand') return role === 'errand_runner' ? `/errand-runner/job/${b.id}` : `/customer/errand/${b.id}`
   if (b.kind === 'service') return role === 'provider' ? `/provider/job/${b.id}` : `/customer/service-request/${b.id}`

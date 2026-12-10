@@ -451,7 +451,7 @@ const RegisterErrandRunner = () => {
               />
               {formData.country === 'NG' && (
                 <p className="text-xs text-text-lighter mt-2">
-                  Optional now — you can add and verify your account from your wallet before your first withdrawal.
+                  Optional now — add it before your first job so we can pay you straight away. You can do it later in Earnings.
                 </p>
               )}
             </div>

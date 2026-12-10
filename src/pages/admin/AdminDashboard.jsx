@@ -114,23 +114,23 @@ const AdminDashboard = () => {
     }
     socketService.on('payment-confirmed', handlePaymentConfirmed)
 
-    // Funds Released
-    const handleFundsReleased = (data) => {
+    // A runner/provider is being paid for a confirmed job
+    const handleJobPaid = (data) => {
       const amount = data.amount || 0
       setRecentActivity(prev => [
         { 
-          type: 'payment_released', 
-          message: `💸 ${formatMoney(amount, data.currency)} released to provider`,
+          type: 'job_paid', 
+          message: `💸 ${formatMoney(amount, data.currency)} paid to a worker`,
           data: data,
           timestamp: new Date(),
         },
         ...prev.slice(0, 49),
       ])
       setPendingPayments(prev => prev.filter(p => p._id !== data.paymentId))
-      toast.success(`💸 Funds released: ${formatMoney(amount, data.currency)}`)
+      toast.success(`💸 Worker payout: ${formatMoney(amount, data.currency)}`)
       refetch()
     }
-    socketService.on('funds-released', handleFundsReleased)
+    socketService.on('job-paid', handleJobPaid)
 
     // New Provider
     const handleNewProvider = (data) => {
@@ -178,7 +178,7 @@ const AdminDashboard = () => {
       socketService.off('errand-status-updated', handleErrandStatusUpdate)
       socketService.off('errand-completed', handleErrandCompleted)
       socketService.off('payment-confirmed', handlePaymentConfirmed)
-      socketService.off('funds-released', handleFundsReleased)
+      socketService.off('job-paid', handleJobPaid)
       socketService.off('new-provider-registered', handleNewProvider)
       socketService.off('new-service-request', handleNewServiceRequest)
       socketService.off('live-stats', handleLiveStats)
@@ -302,7 +302,7 @@ const AdminDashboard = () => {
                     {activity.type === 'status_update' && <FaClock className="text-yellow-500" />}
                     {activity.type === 'completed' && <FaCheckCircle className="text-green-500" />}
                     {activity.type === 'payment' && <FaDollarSign className="text-green-500" />}
-                    {activity.type === 'payment_released' && <FaMoneyBillWave className="text-primary" />}
+                    {['job_paid', 'payment_released'].includes(activity.type) && <FaMoneyBillWave className="text-primary" />}
                     {activity.type === 'new_provider' && <FaUserCheck className="text-purple-500" />}
                     {activity.type === 'new_service_request' && <FaClipboardList className="text-orange-500" />}
                   </div>
@@ -330,7 +330,7 @@ const AdminDashboard = () => {
                 {pendingPayments.slice(0, 5).map((payment, index) => (
                   <div key={index} className="flex justify-between items-center p-2 bg-gray-50 rounded-lg">
                     <span className="text-sm font-medium">{formatMoney(payment.amount || 0, payment.currency)}</span>
-                    <span className="text-xs text-text-lighter">Waiting for release</span>
+                    <span className="text-xs text-text-lighter">Job not confirmed yet</span>
                   </div>
                 ))}
               </div>

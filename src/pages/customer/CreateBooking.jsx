@@ -850,8 +850,8 @@ const CreateBooking = () => {
           <FaArrowRight />
         </button>
         <p className="text-xs text-text-lighter text-center">
-          You'll pay securely with {country.paymentGatewayLabel}. Your money is held by GEOBUY and only released to the
-          runner when you confirm the errand is done.
+          You'll pay GEOBUY securely with {country.paymentGatewayLabel}. We pay your runner once you confirm the errand is
+          done, and refund you in full if it's cancelled before pickup.
         </p>
       </form>
     </div>

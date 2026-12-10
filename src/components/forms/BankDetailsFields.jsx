@@ -10,12 +10,12 @@ export function useNigerianBanks(enabled = true) {
   useEffect(() => {
     if (!enabled || bankCache) return
     http
-      .get('/wallet/banks?country=NG')
+      .get('/payouts/banks?country=NG')
       .then((r) => {
         bankCache = r.data || []
         setBanks(bankCache)
       })
-      .catch(() => setError('Could not load banks — you can add your bank later from your wallet.'))
+      .catch(() => setError('Could not load banks — you can add your bank later in Earnings.'))
   }, [enabled])
   return { banks, error }
 }

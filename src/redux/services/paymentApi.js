@@ -10,9 +10,10 @@ export const paymentApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: ['Payment'],
     }),
-    releaseFunds: builder.mutation({
+    // Customer confirms the job is done — Geobuy pays the runner/provider
+    confirmJob: builder.mutation({
       query: (data) => ({
-        url: '/payments/release-funds',
+        url: '/payments/confirm-job',
         method: 'POST',
         body: data,
       }),
@@ -40,7 +41,7 @@ export const paymentApi = baseApi.injectEndpoints({
 
 export const {
   useCreatePaymentIntentMutation,
-  useReleaseFundsMutation,
+  useConfirmJobMutation,
   useGetPaymentByBookingQuery,
   useGetMyPaymentsQuery,
   useRefundPaymentMutation,

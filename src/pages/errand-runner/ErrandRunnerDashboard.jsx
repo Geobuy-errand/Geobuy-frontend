@@ -3,9 +3,9 @@ import { Link } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 import { toast } from 'react-hot-toast'
 import { useGetAvailableErrandsQuery, useGetErrandsQuery } from '../../redux/services/errandApi'
-import { useGetWalletQuery } from '../../redux/services/walletApi'
+import { useGetEarningsQuery } from '../../redux/services/payoutApi'
 import { useGetErrandRunnerProfileQuery } from '../../redux/services/errandRunnerApi'
-import { FaBriefcase, FaCheckCircle, FaWallet, FaStar, FaClock, FaRunning, FaHourglassHalf } from 'react-icons/fa'
+import { FaBriefcase, FaCheckCircle, FaMoneyBillWave, FaStar, FaClock, FaRunning, FaHourglassHalf } from 'react-icons/fa'
 import useCountry from '../../hooks/useCountry'
 import useLiveUpdates from '../../hooks/useLiveUpdates'
 import { StatLink, JobList } from '../../components/dashboard/DashboardCards'
@@ -21,16 +21,16 @@ const ErrandRunnerDashboard = () => {
   const live = { pollingInterval: 30000, refetchOnFocus: true, refetchOnReconnect: true }
   const { data: availableJobs, isLoading: jobsLoading, refetch: refetchAvailable } = useGetAvailableErrandsQuery(undefined, live)
   const { data: allJobs, isLoading: allJobsLoading, refetch: refetchJobs } = useGetErrandsQuery(undefined, live)
-  const { data: wallet, isLoading: walletLoading, refetch: refetchWallet } = useGetWalletQuery(undefined, live)
+  const { data: earnings, isLoading: earningsLoading, refetch: refetchEarnings } = useGetEarningsQuery(undefined, live)
   const { data: profile } = useGetErrandRunnerProfileQuery()
   const { data: identity } = useGetIdentityStatusQuery()
 
-  useLiveUpdates(['new-errand-available', 'errand-status-updated', 'errand-completed', 'funds-released'], (name) => {
+  useLiveUpdates(['new-errand-available', 'errand-status-updated', 'errand-completed', 'job-paid'], (name) => {
     if (name === 'new-errand-available') toast('📦 New errand near you')
-    if (name === 'funds-released') toast.success('Earnings added to your wallet')
+    if (name === 'job-paid') toast.success('💷 Job confirmed — we’re paying you now')
     refetchAvailable()
     refetchJobs()
-    refetchWallet()
+    refetchEarnings()
   })
 
   const mine = allJobs || []
@@ -50,7 +50,7 @@ const ErrandRunnerDashboard = () => {
     status: label(e.status),
   })
 
-  if (jobsLoading || allJobsLoading || walletLoading) {
+  if (jobsLoading || allJobsLoading || earningsLoading) {
     return (
       <div className="p-6">
         <div className="skeleton h-8 w-48 rounded-xl mb-8" />
@@ -87,7 +87,7 @@ const ErrandRunnerDashboard = () => {
         <StatLink to="/errand-runner/available-jobs" label="Available near you" value={availableJobs?.length || 0} icon={FaBriefcase} tone="primary" testId="stat-available" />
         <StatLink to="/errand-runner/accepted-jobs" label="Active errands" value={active.length} icon={FaRunning} tone="blue" testId="stat-active" />
         <StatLink to="/errand-runner/accepted-jobs?filter=delivered" label="Awaiting confirmation" value={waiting.length} icon={FaHourglassHalf} tone="yellow" hint="customer to confirm" testId="stat-awaiting" />
-        <StatLink to="/errand-runner/wallet" label="Wallet" value={format(wallet?.balance || 0)} icon={FaWallet} tone="green" hint={wallet?.pendingBalance ? `${format(wallet.pendingBalance)} pending` : 'withdrawable'} testId="stat-wallet" />
+        <StatLink to="/errand-runner/earnings" label="Paid to your bank" value={format(earnings?.paidOut || 0)} icon={FaMoneyBillWave} tone="green" hint={earnings?.needsAction ? `${format(earnings.needsAction)} needs your bank details` : earnings?.onTheWay ? `${format(earnings.onTheWay)} on its way` : 'after each job'} testId="stat-earnings" />
         <StatLink to="/errand-runner/accepted-jobs?filter=completed" label="Completed" value={completed.length} icon={FaStar} tone="purple" hint={user?.averageRating ? `${Number(user.averageRating).toFixed(1)} ★` : 'New'} testId="stat-completed" />
       </div>
 
@@ -117,9 +117,9 @@ const ErrandRunnerDashboard = () => {
           <FaCheckCircle className="text-yellow-600 text-xl mx-auto mb-2" />
           <p className="text-sm font-medium">Verification</p>
         </Link>
-        <Link to="/errand-runner/withdrawals" className="card text-center hover:shadow-medium transition-shadow">
-          <FaWallet className="text-green-600 text-xl mx-auto mb-2" />
-          <p className="text-sm font-medium">Withdraw</p>
+        <Link to="/errand-runner/earnings" className="card text-center hover:shadow-medium transition-shadow">
+          <FaMoneyBillWave className="text-green-600 text-xl mx-auto mb-2" />
+          <p className="text-sm font-medium">Earnings</p>
         </Link>
         <Link to="/errand-runner/reviews" className="card text-center hover:shadow-medium transition-shadow">
           <FaStar className="text-yellow-500 text-xl mx-auto mb-2" />

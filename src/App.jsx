@@ -48,8 +48,7 @@ import ProviderNotifications from "./pages/provider/ProviderNotification";
 import ProviderProfile from "./pages/provider/ProviderProfile";
 import ProviderSettings from "./pages/provider/ProviderSettings";
 import ProviderReviews from "./pages/provider/ProviderReviews";
-import ProviderWallet from "./pages/provider/ProviderWallet";
-import ProviderWithdrawals from "./pages/provider/ProviderWithdrawals";
+import EarningsPage from "./components/payouts/EarningsPage";
 import ProviderAvailability from "./pages/provider/ProviderAvailability";
 import ProviderVerification from "./pages/provider/ProviderVerification";
 
@@ -64,7 +63,7 @@ import AdminSupport from "./pages/admin/AdminSupport";
 import AdminReports from "./pages/admin/AdminReports";
 import AdminAnalytics from "./pages/admin/AdminAnalytics";
 import AdminBusinessSettings from "./pages/admin/AdminBusinessSettings";
-import AdminWithdrawals from "./pages/admin/AdminWithdrawals";
+import AdminPayouts from "./pages/admin/AdminPayouts";
 import AdminVerificationQueue from "./pages/admin/AdminVerificationQueue";
 import ServiceProvidersManagement from "./pages/admin/ServiceProvidersManagement";
 import ServiceDefinitions from "./pages/admin/ServiceDefinitions";
@@ -84,8 +83,6 @@ import ErrandAvailableJobs from "./pages/errand-runner/ErrandAvailableJobs";
 import ErrandAcceptedJobs from "./pages/errand-runner/ErrandAcceptedJobs";
 import ErrandJobDetails from "./pages/errand-runner/ErrandJobDetails";
 import ErrandVerification from "./pages/errand-runner/ErrandVerification";
-import ErrandWallet from "./pages/errand-runner/ErrandWallet";
-import ErrandWithdrawals from "./pages/errand-runner/ErrandWithdrawals";
 import ErrandAvailability from "./pages/errand-runner/ErrandAvailability";
 import ErrandProfile from "./pages/errand-runner/ErrandProfile";
 import ErrandSettings from "./pages/errand-runner/ErrandSettings";
@@ -202,8 +199,9 @@ function App() {
           <Route path="profile" element={<ProviderProfile />} />
           <Route path="settings" element={<ProviderSettings />} />
           <Route path="reviews" element={<ProviderReviews />} />
-          <Route path="wallet" element={<ProviderWallet />} />
-          <Route path="withdrawals" element={<ProviderWithdrawals />} />
+          <Route path="earnings" element={<EarningsPage />} />
+          <Route path="wallet" element={<Navigate to="/provider/earnings" replace />} />
+          <Route path="withdrawals" element={<Navigate to="/provider/earnings" replace />} />
           <Route path="availability" element={<ProviderAvailability />} />
           <Route path="verification" element={<ProviderVerification />} />
           <Route path="/provider/chat-support" element={<ChatSupport />} />
@@ -223,8 +221,9 @@ function App() {
           <Route path="accepted-jobs" element={<ErrandAcceptedJobs />} />
           <Route path="verification" element={<ErrandVerification />} />
           <Route path="job/:id" element={<ErrandJobDetails />} />
-          <Route path="wallet" element={<ErrandWallet />} />
-          <Route path="withdrawals" element={<ErrandWithdrawals />} />
+          <Route path="earnings" element={<EarningsPage />} />
+          <Route path="wallet" element={<Navigate to="/errand-runner/earnings" replace />} />
+          <Route path="withdrawals" element={<Navigate to="/errand-runner/earnings" replace />} />
           <Route path="availability" element={<ErrandAvailability />} />
           <Route path="profile" element={<ErrandProfile />} />
           <Route path="settings" element={<ErrandSettings />} />
@@ -247,7 +246,8 @@ function App() {
           <Route path="providers" element={<AdminProviders />} />
           <Route path="bookings" element={<AdminBookings />} />
           <Route path="payments" element={<AdminPayments />} />
-          <Route path="withdrawals" element={<AdminWithdrawals />} />
+          <Route path="payouts" element={<AdminPayouts />} />
+          <Route path="withdrawals" element={<Navigate to="/admin/payouts" replace />} />
           <Route path="reviews" element={<AdminReviews />} />
           <Route path="support" element={<AdminSupport />} />
           <Route path="reports" element={<AdminReports />} />

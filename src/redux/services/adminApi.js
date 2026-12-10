@@ -76,9 +76,10 @@ export const adminApi = baseApi.injectEndpoints({
       invalidatesTags: ['Admin', 'Payment'],
     }),
     
-    releasePayment: builder.mutation({
+    // Confirm the job on the customer's behalf and pay the runner/provider
+    payWorker: builder.mutation({
       query: ({ paymentId }) => ({
-        url: '/payments/admin/release-funds',
+        url: '/payments/admin/pay-worker',
         method: 'POST',
         body: { paymentId },
       }),
@@ -162,7 +163,7 @@ export const {
   useGetAllPaymentsQuery,
   useGetPaymentStatsQuery, // ✅ ADD THIS
   useRefundPaymentMutation,
-  useReleasePaymentMutation,
+  usePayWorkerMutation,
   
   // Reviews
   useGetAllReviewsQuery,

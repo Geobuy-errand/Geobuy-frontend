@@ -10,9 +10,10 @@ export default function notificationLink(n, role) {
     const base = role === 'provider' ? '/provider' : role === 'errand_runner' ? '/errand-runner' : '/customer'
     return `${base}/messages?thread=${thread}`
   }
-  if (/withdraw|payout|wallet/i.test(n?.type || '')) {
-    if (role === 'provider') return '/provider/withdrawals'
-    if (role === 'errand_runner') return '/errand-runner/withdrawals'
+  if (/payout|withdrawal/i.test(n?.type || '')) {
+    if (role === 'provider') return '/provider/earnings'
+    if (role === 'errand_runner') return '/errand-runner/earnings'
+    if (role === 'admin') return '/admin/payouts'
   }
   if (sr) return role === 'provider' ? `/provider/job/${sr}` : `/customer/service-request/${sr}`
   if (errand) return role === 'errand_runner' ? `/errand-runner/job/${errand}` : `/customer/errand/${errand}`

@@ -111,14 +111,6 @@ const PricingFields = ({ section, values, symbol, unit, onChange, onTierChange }
         </>
       )}
       {group(
-        'Wallets & withdrawals',
-        <>
-          {num('minWithdrawal', `Minimum Withdrawal (${symbol})`)}
-          {num('maxWithdrawal', `Maximum Withdrawal (${symbol})`, { hint: 'Per request; 0 = no limit' })}
-        </>,
-        2
-      )}
-      {group(
         'Price negotiation (errand offers)',
         <>
           {num('negotiationMinPercent', 'Lowest offer (% of quoted price)', { step: '1', min: '1', max: '100' })}
@@ -402,8 +394,8 @@ const AdminBusinessSetting = () => {
                 data-field="features.autoPayoutsEnabled"
               />
               <span className="text-sm text-text-light">
-                Pay Nigerian withdrawals automatically (no admin approval)
-                <span className="block text-xs text-text-lighter">Turn off to approve each withdrawal yourself. UK withdrawals are still paid by bank transfer from the admin page.</span>
+                Pay Nigerian runners and providers automatically
+                <span className="block text-xs text-text-lighter">Each completed job is paid to their bank through Paystack as soon as it’s confirmed. Turn off to send each payout yourself from Admin → Payouts. UK payouts are paid by bank transfer from the same page.</span>
               </span>
             </label>
             <label className="flex items-center space-x-3">

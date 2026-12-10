@@ -2,8 +2,8 @@ import React from 'react'
 import { useSelector } from 'react-redux'
 import { toast } from 'react-hot-toast'
 import { useGetProviderServiceRequestsQuery } from '../../redux/services/serviceApi'
-import { useGetWalletQuery } from '../../redux/services/walletApi'
-import { FaBriefcase, FaCheckCircle, FaWallet, FaStar, FaExchangeAlt, FaBell } from 'react-icons/fa'
+import { useGetEarningsQuery } from '../../redux/services/payoutApi'
+import { FaBriefcase, FaCheckCircle, FaMoneyBillWave, FaStar, FaExchangeAlt, FaBell } from 'react-icons/fa'
 import useCountry from '../../hooks/useCountry'
 import useLiveUpdates from '../../hooks/useLiveUpdates'
 import { StatLink, JobList } from '../../components/dashboard/DashboardCards'
@@ -18,15 +18,15 @@ const ProviderDashboard = () => {
   // Polling backs up the live connection (iPhone Safari pauses sockets in the background)
   const live = { pollingInterval: 30000, refetchOnFocus: true, refetchOnReconnect: true }
   const { data: providerRequests, isLoading: requestsLoading, refetch } = useGetProviderServiceRequestsQuery(undefined, live)
-  const { data: wallet, isLoading: walletLoading, refetch: refetchWallet } = useGetWalletQuery(undefined, live)
+  const { data: earnings, isLoading: earningsLoading, refetch: refetchEarnings } = useGetEarningsQuery(undefined, live)
 
-  useLiveUpdates(['new-service-invite', 'new-service-request', 'negotiation-update', 'quote-accepted', 'service-paid', 'funds-released'], (name, data) => {
+  useLiveUpdates(['new-service-invite', 'new-service-request', 'negotiation-update', 'quote-accepted', 'service-paid', 'job-paid'], (name, data) => {
     if (name === 'new-service-invite' || name === 'new-service-request') toast.success('📋 New service request')
     if (name === 'negotiation-update' && data?.from === 'customer') toast(data.declined ? 'A customer declined your quote' : 'A customer sent you a counter-offer', { icon: '🔄' })
     if (name === 'service-paid') toast.success('💷 A customer has paid — you can start the job')
-    if (name === 'funds-released') toast.success('Earnings added to your wallet')
+    if (name === 'job-paid') toast.success('💷 Job confirmed — we’re paying you now')
     refetch()
-    refetchWallet()
+    refetchEarnings()
   })
 
   const all = providerRequests || []
@@ -55,7 +55,7 @@ const ProviderDashboard = () => {
     ...newRequests,
   ].map(item)
 
-  if (requestsLoading || walletLoading) {
+  if (requestsLoading || earningsLoading) {
     return (
       <div className="p-6">
         <div className="skeleton h-8 w-48 rounded-xl mb-8" />
@@ -84,7 +84,7 @@ const ProviderDashboard = () => {
         <StatLink to="/provider/available-jobs" label="New requests" value={newRequests.length} icon={FaBriefcase} tone="yellow" testId="stat-new-requests" />
         <StatLink to="/provider/available-jobs?tab=quoted" label="Negotiations" value={quoted.length} icon={FaExchangeAlt} tone="purple" hint={respond.length ? `${respond.length} need your reply` : 'waiting on customers'} testId="stat-negotiations" />
         <StatLink to="/provider/accepted-jobs" label="Active jobs" value={active.length} icon={FaCheckCircle} tone="blue" testId="stat-active-jobs" />
-        <StatLink to="/provider/wallet" label="Wallet" value={format(wallet?.balance || 0)} icon={FaWallet} tone="primary" hint={wallet?.pendingBalance ? `${format(wallet.pendingBalance)} pending` : 'withdrawable'} testId="stat-wallet" />
+        <StatLink to="/provider/earnings" label="Paid to your bank" value={format(earnings?.paidOut || 0)} icon={FaMoneyBillWave} tone="primary" hint={earnings?.needsAction ? `${format(earnings.needsAction)} needs your bank details` : earnings?.onTheWay ? `${format(earnings.onTheWay)} on its way` : 'after each job'} testId="stat-earnings" />
         <StatLink to="/provider/reviews" label="Rating" value={user?.averageRating ? Number(user.averageRating).toFixed(1) : 'New'} icon={FaStar} tone="yellow" hint={`${completed.length} completed`} testId="stat-rating" />
       </div>
 

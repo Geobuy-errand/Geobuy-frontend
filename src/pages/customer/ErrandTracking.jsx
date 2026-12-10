@@ -381,7 +381,7 @@ const ErrandTracking = () => {
     }
   };
 
-  // Customer: pay for an unpaid errand / confirm delivery (releases the runner's pay)
+  // Customer: pay for an unpaid errand / confirm delivery (Geobuy then pays the runner)
   const [isPaying, setIsPaying] = useState(false);
   const handlePayNow = async () => {
     setIsPaying(true);
@@ -518,7 +518,7 @@ const ErrandTracking = () => {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <p className="font-semibold text-text">Payment needed</p>
-                <p className="text-sm text-text-light">Pay {format(errand.total)} so a runner can accept your errand. The money is held until you confirm delivery.</p>
+                <p className="text-sm text-text-light">Pay {format(errand.total)} so a runner can accept your errand. If it’s cancelled before pickup, you get a full refund.</p>
               </div>
               <button onClick={handlePayNow} disabled={isPaying} className="btn-primary text-sm py-2 px-5 disabled:opacity-50">
                 {isPaying ? "Redirecting…" : "Pay now"}

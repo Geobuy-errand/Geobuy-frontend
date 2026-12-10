@@ -3,7 +3,9 @@ import usePublicPricing from '../hooks/usePublicPricing'
 
 const Terms = () => {
   // Policy hours come from Admin → Settings → Operations
-  const cancelHours = usePublicPricing().operations.cancellationNoticeHours ?? '…'
+  const settings = usePublicPricing()
+  const cancelHours = settings.operations.cancellationNoticeHours ?? '…'
+  const autoConfirmHours = settings.features.autoCompleteHours ?? 48
   return (
     <div className="py-12">
       <div className="container-custom max-w-4xl">
@@ -38,12 +40,17 @@ const Terms = () => {
 
           <section className="mb-8">
             <h2 className="text-xl font-semibold text-text mb-3">4. Booking and Payment</h2>
-            <p className="text-text-light mb-2">All bookings are subject to:</p>
+            <p className="text-text-light mb-2">GEOBUY sells the errand or service to you and arranges a runner or provider to carry it out. How payment works:</p>
             <ul className="list-disc list-inside text-text-light space-y-1">
-              <li>Provider availability and acceptance</li>
-              <li>Payment processing through Stripe (UK) or Paystack (Nigeria)</li>
-              <li>Escrow holding until service completion</li>
-              <li>Our service fee structure</li>
+              <li>You pay GEOBUY the full price when you book, through Stripe (UK) or Paystack (Nigeria). The price you see is the price you pay.</li>
+              <li>The runner or provider does the job and marks it done. You then confirm it in the app.</li>
+              <li>
+                Once you confirm{Number(autoConfirmHours) > 0 ? ` — or automatically ${autoConfirmHours} hours after it is marked done, if you don’t respond —` : ','} GEOBUY
+                pays the runner or provider their share (the price minus our service fee) directly to their bank account.
+              </li>
+              <li>If a booking is cancelled before the job starts, we refund you to the card or account you paid with.</li>
+              <li>If something goes wrong, tell us in the app before you confirm and we’ll look into it before anyone is paid.</li>
+              <li>Runners and providers are always paid by GEOBUY for completed jobs; GEOBUY does not keep a balance or wallet for anyone.</li>
             </ul>
           </section>
 

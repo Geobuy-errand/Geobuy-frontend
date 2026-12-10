@@ -12,8 +12,8 @@ import { useCompleteServiceRequestMutation, useCancelServiceRequestMutation } fr
  *
  *   quotes in        -> "Compare quotes" link
  *   provider chosen  -> "Pay now" (Stripe in the UK, Paystack in Nigeria)
- *   paid             -> money held securely until the customer confirms
- *   provider done    -> "Confirm job is done" releases the provider's earnings
+ *   paid             -> provider can start the job
+ *   provider done    -> "Confirm job is done" — Geobuy pays the provider
  *
  * Older bookings (no paymentStatus) were paid to the provider directly.
  */
@@ -90,7 +90,7 @@ const ServiceBookingPanel = ({ request, refetch }) => {
     setShowConfirmModal(false)
     try {
       const res = await completeRequest(request._id).unwrap()
-      toast.success(res.fundsReleased ? 'Thanks! Your provider has been paid.' : 'Job marked as completed')
+      toast.success(res.workerPaid ? 'Thanks! We’re paying your provider now.' : 'Job marked as completed')
       refetch?.()
     } catch (error) {
       toast.error(error.data?.message || 'Could not complete this booking')
@@ -148,8 +148,8 @@ const ServiceBookingPanel = ({ request, refetch }) => {
           <div className="flex items-start gap-3 p-3 bg-yellow-50 rounded-lg">
             <FaLock className="text-yellow-600 mt-1 flex-shrink-0" />
             <p className="text-sm text-yellow-800">
-              Pay now to confirm your booking. Your money is held securely by Geobuy and only released to the provider after you confirm
-              the job is done.
+              Pay now to confirm your booking. You pay Geobuy for the job, and we pay your provider once you confirm it’s done. If the
+              booking is cancelled before the job starts, you get a full refund.
             </p>
           </div>
           <button onClick={handlePay} disabled={busy} className="btn-primary w-full flex items-center justify-center gap-2 disabled:opacity-50">
@@ -164,7 +164,7 @@ const ServiceBookingPanel = ({ request, refetch }) => {
         <div className="flex items-start gap-3 p-3 bg-green-50 rounded-lg">
           <FaCheckCircle className="text-green-600 mt-1 flex-shrink-0" />
           <p className="text-sm text-green-800">
-            Paid — {format(price)} is held securely.{' '}
+            Paid {format(price)}.{' '}
             {status === 'in_progress' ? 'Your provider is working on the job.' : 'Your provider has been told they can start.'}
           </p>
         </div>

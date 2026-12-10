@@ -68,7 +68,7 @@ export default function SignupTerms({ role = 'customer' }) {
               )}
               <li>You need to be 18 or over to use Geobuy.</li>
               <li>
-                Always pay {isWorker ? 'and get paid ' : ''}through the app. If money changes hands outside Geobuy — cash or a
+                Always pay {isWorker ? 'and get paid ' : ''}through the app.{isWorker ? ' We pay you straight to your bank account after each job the customer confirms.' : ''} If money changes hands outside Geobuy — cash or a
                 direct transfer — we can’t protect {isWorker ? 'either of you' : 'you'} if something goes wrong.
               </li>
               <li>Be kind and honest, and keep your phone number and address private until a booking needs them.</li>
@@ -89,8 +89,8 @@ export default function SignupTerms({ role = 'customer' }) {
               ))}
             </div>
             <p className="mt-2">
-              Something not right? Tell us in the app within <strong>48 hours</strong>. Refunds reach a Geobuy wallet within
-              24 hours, or a card or bank account in 2–5 working days.
+              Something not right? Tell us in the app within <strong>48 hours</strong>. Refunds go back to the card or bank account
+              you paid with, usually within 2–5 working days.
             </p>
           </Section>
 

@@ -17,10 +17,10 @@ const Footer = () => {
               Your time, delivered. Connecting customers with trusted local providers for all your errand needs.
             </p>
             <div className="flex space-x-4 mt-4">
-              <a href="#" className="text-gray-400 hover:text-primary-light transition-colors">
+              <a href="https://www.facebook.com/share/1VaBoYAMjG/?mibextid=wwXIfr" className="text-gray-400 hover:text-primary-light transition-colors">
                 <FaFacebook size={20} />
               </a>
-              <a href="#" className="text-gray-400 hover:text-primary-light transition-colors">
+              <a href="https://x.com/geobuyservices?s=11" className="text-gray-400 hover:text-primary-light transition-colors">
                 <FaTwitter size={20} />
               </a>
               <a href="#" className="text-gray-400 hover:text-primary-light transition-colors">

@@ -21,7 +21,7 @@ const ErrandAcceptedJobs = () => {
   const [showCancelled, setShowCancelled] = useState(filter === 'cancelled')
 
   // The customer confirming delivery (and the payout) shows up straight away
-  useLiveUpdates(['errand-status-updated', 'errand-completed', 'funds-released'], () => refetch())
+  useLiveUpdates(['errand-status-updated', 'errand-completed', 'job-paid'], () => refetch())
 
   // ✅ Filter for accepted, en_route, collected, and completed
   const activeJobs = errands?.filter(j => 
@@ -89,7 +89,7 @@ const ErrandAcceptedJobs = () => {
       'accepted': { label: 'Start Journey', value: 'en_route', icon: FaPlay },
       'en_route': { label: 'Mark Collected', value: 'collected', icon: FaCheck },
       'collected': { label: 'Mark Delivered', value: 'delivered', icon: FaCheck },
-      // delivered → completed is the customer's step (it releases your pay)
+      // delivered → completed is the customer's step (then Geobuy pays the runner)
     }
     return map[status]
   }
