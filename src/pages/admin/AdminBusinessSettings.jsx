@@ -408,7 +408,7 @@ const AdminBusinessSetting = () => {
               <span className="text-sm text-text-light">Email notifications</span>
             </label>
             <label className="flex items-center space-x-3">
-              <span className="text-sm text-text-light">Auto-confirm delivered errands and finished jobs after</span>
+              <span className="text-sm text-text-light">Complete older jobs still waiting for the customer after</span>
               <input
                 type="number"
                 min="0"
@@ -417,6 +417,18 @@ const AdminBusinessSetting = () => {
                 className="w-20 input-field py-1"
               />
               <span className="text-sm text-text-light">hours (0 = off)</span>
+            </label>
+            <label className="flex items-center space-x-3">
+              <span className="text-sm text-text-light">Pay completed jobs every</span>
+              <input
+                type="number"
+                min="1"
+                data-testid="payout-cycle-hours"
+                value={settings.features?.payoutCycleHours ?? 48}
+                onChange={(e) => handleChange('features', 'payoutCycleHours', Math.max(1, parseInt(e.target.value, 10) || 48))}
+                className="w-20 input-field py-1"
+              />
+              <span className="text-sm text-text-light">hours (fixed payout cycle)</span>
             </label>
           </div>
         </div>

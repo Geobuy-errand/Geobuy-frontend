@@ -1,3 +1,4 @@
+
 import React, { useMemo, useState } from 'react'
 import { toast } from 'react-hot-toast'
 import { FaMoneyBillWave, FaPaperPlane, FaCheck, FaTimes, FaSpinner } from 'react-icons/fa'
@@ -5,6 +6,7 @@ import { useGetAdminPayoutsQuery, useProcessPayoutMutation } from '../../redux/s
 import { formatMoney } from '../../utils/money'
 
 const STATUS = {
+  scheduled: ['Next payout run', 'bg-primary/10 text-primary'],
   pending: ['To send', 'bg-yellow-100 text-yellow-800'],
   needs_bank_details: ['Waiting for bank details', 'bg-amber-100 text-amber-800'],
   failed: ['Failed — retry', 'bg-red-100 text-red-700'],
@@ -71,8 +73,8 @@ const AdminPayouts = () => {
         <FaMoneyBillWave className="text-primary" /> Payouts
       </h1>
       <p className="text-sm text-text-light mb-6">
-        Runners and providers are paid after each completed job. Nigerian payouts go out automatically through Paystack; UK payouts are
-        paid by bank transfer — send the transfer, then mark it paid.
+        Completed jobs are paid on a fixed payout cycle (Settings → payout cycle, every 48 hours by default). At each run, Nigerian payouts
+        go out automatically through Paystack; UK payouts appear under “Owed” — send the bank transfer, then mark it paid.
       </p>
 
       <div className="card mb-4 flex flex-wrap gap-3 items-end">
@@ -80,6 +82,7 @@ const AdminPayouts = () => {
           <span className="block text-text-light mb-1">Show</span>
           <select className="input-field" value={status} onChange={(e) => setStatus(e.target.value)} data-testid="payout-filter">
             <option value="owed">Owed (to send)</option>
+            <option value="scheduled">Next payout run</option>
             <option value="processing">Sending</option>
             <option value="completed">Paid</option>
             <option value="rejected">Cancelled</option>
@@ -121,7 +124,7 @@ const AdminPayouts = () => {
             <tbody>
               {payouts.map((p) => {
                 const [label, cls] = STATUS[p.status] || STATUS.pending
-                const open = ['pending', 'needs_bank_details', 'failed'].includes(p.status)
+                const open = ['scheduled', 'pending', 'needs_bank_details', 'failed'].includes(p.status)
                 const isNG = p.country === 'NG'
                 const b = p.bankDetails || {}
                 return (
@@ -147,6 +150,7 @@ const AdminPayouts = () => {
                     </td>
                     <td className="py-3 pr-3">
                       <span className={`px-2 py-0.5 rounded-full text-xs ${cls}`}>{label}</span>
+                      {p.status === 'scheduled' && p.payoutDueAt && <p className="text-xs text-text-lighter mt-1">{new Date(p.payoutDueAt).toLocaleString()}</p>}
                       {p.failureReason && <p className="text-xs text-red-600 mt-1 max-w-[220px]">{p.failureReason}</p>}
                     </td>
                     <td className="py-3">

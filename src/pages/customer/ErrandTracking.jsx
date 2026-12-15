@@ -381,7 +381,7 @@ const ErrandTracking = () => {
     }
   };
 
-  // Customer: pay for an unpaid errand / confirm delivery (Geobuy then pays the runner)
+  // Customer: pay for an unpaid errand; show the delivery code; mark older delivered errands as received
   const [isPaying, setIsPaying] = useState(false);
   const handlePayNow = async () => {
     setIsPaying(true);
@@ -394,10 +394,10 @@ const ErrandTracking = () => {
     }
   };
   const handleConfirmDelivery = async () => {
-    if (!window.confirm("Confirm your errand was delivered? Your runner will be paid and this can't be undone.")) return;
+    if (!window.confirm("Mark your errand as received? This can't be undone.")) return;
     try {
       await updateStatus({ id, status: "completed" }).unwrap();
-      toast.success("Thanks! Your runner has been paid.");
+      toast.success("Thanks! Errand completed.");
       refetch();
     } catch (error) {
       toast.error(error.data?.message || "Could not confirm delivery");
@@ -528,15 +528,26 @@ const ErrandTracking = () => {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <p className="font-semibold text-text">Your runner says it's delivered</p>
-                <p className="text-sm text-text-light">Check everything is right, then confirm. This pays your runner.</p>
+                <p className="text-sm text-text-light">Got everything? Mark it as received.</p>
               </div>
               <button onClick={handleConfirmDelivery} disabled={isUpdating} className="btn-primary text-sm py-2 px-5 disabled:opacity-50" data-testid="confirm-delivery">
-                {isUpdating ? "Confirming…" : "Confirm delivery"}
+                {isUpdating ? "Saving…" : "Mark as received"}
               </button>
             </div>
           ) : errand.status === "completed" ? (
-            <p className="text-sm text-green-700 font-medium">✅ Completed — thanks for using Geobuy.</p>
+            <p className="text-sm text-green-700 font-medium">
+              ✅ Completed — thanks for using Geobuy.{" "}
+              <Link to="/customer/chat-support" className="text-primary underline font-normal" data-testid="report-problem">Something not right? Report a problem</Link>
+            </p>
           ) : (
+            <>
+            {errand.deliveryCode && errand.paymentStatus !== "pending" && (
+              <div className="mb-3 rounded-xl bg-primary/5 border border-primary/20 p-4 text-center" data-testid="delivery-code-card">
+                <p className="text-sm text-text-light">Your delivery code</p>
+                <p className="text-4xl font-bold tracking-[0.4em] text-primary my-1" data-testid="delivery-code">{errand.deliveryCode}</p>
+                <p className="text-xs text-text-light">Give it to your runner only when they hand everything over. Entering it completes the errand.</p>
+              </div>
+            )}
             <p className="text-sm text-text-light">
               {errand.status === "pending"
                 ? (() => {
@@ -552,6 +563,7 @@ const ErrandTracking = () => {
                 ? `${errand.providerId?.fullName || "Your runner"} is on the way to the pickup.`
                 : `${errand.providerId?.fullName || "Your runner"} has collected your item and is heading to the drop-off.`}
             </p>
+            </>
           )}
           <div className="mt-3 pt-3 border-t border-gray-100 flex flex-wrap gap-4 text-sm">
             <Link to={`/customer/booking/${errand._id}`} className="text-primary hover:underline">Booking, receipt &amp; cancellation</Link>

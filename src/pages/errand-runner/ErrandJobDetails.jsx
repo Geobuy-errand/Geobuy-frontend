@@ -13,6 +13,7 @@ import {
 } from "../../redux/services/messageApi";
 import { useSelector } from "react-redux";
 import { toast } from "react-hot-toast";
+import CompletionProofModal from "../../components/jobs/CompletionProofModal";
 import {
   FaMapMarkerAlt,
   FaClock,
@@ -72,7 +73,14 @@ const ErrandJobDetails = () => {
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [pendingStatus, setPendingStatus] = useState(null);
 
+  const [showProof, setShowProof] = useState(false);
+
   const handleStatusUpdate = async (status) => {
+    // Handing over needs the customer's delivery code (or a photo)
+    if (status === "delivered") {
+      setShowProof(true);
+      return;
+    }
     setPendingStatus(status);
     setShowConfirmModal(true);
   };
@@ -172,14 +180,14 @@ const ErrandJobDetails = () => {
         color: "bg-indigo-600 hover:bg-indigo-700",
       },
       collected: {
-        label: "Mark as Delivered",
+        label: "Hand over & complete",
         value: "delivered",
         icon: FaCheck,
-        description: "Confirm you have delivered the item",
+        description: "Enter the customer’s 4-digit delivery code when you hand everything over",
         color: "bg-green-600 hover:bg-green-700",
       },
-      // The customer confirms completion (then Geobuy pays the runner).
-      // If they don't, it completes automatically after the period set by admin.
+      // Entering the customer's delivery code completes the errand; the runner's
+      // share joins the next payout run.
       delivered: null,
       completed: null,
     };
@@ -326,10 +334,9 @@ const ErrandJobDetails = () => {
       {/* If completed, show success message */}
 {errand.status === 'delivered' && (
         <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 mb-6">
-          <p className="font-medium text-blue-700">Delivered — waiting for the customer to confirm</p>
+          <p className="font-medium text-blue-700">Delivered</p>
           <p className="text-sm text-blue-600">
-            We pay your {format(errand.providerAmount, errand.currency)} straight to your bank as soon as the customer confirms,
-            or automatically if they don't respond.
+            This errand will be marked complete shortly. Your {format(errand.providerAmount, errand.currency)} is paid in the next payout run.
           </p>
         </div>
       )}
@@ -339,7 +346,7 @@ const ErrandJobDetails = () => {
       <FaFlagCheckered className="text-2xl text-green-600" />
       <div>
         <h3 className="text-lg font-semibold text-green-700">Errand Completed!</h3>
-        <p className="text-sm text-green-600">This errand has been marked as completed.</p>
+        <p className="text-sm text-green-600">Your {format(errand.providerAmount, errand.currency)} is paid to your bank in the next payout run — see <Link to="/errand-runner/earnings" className="underline">Earnings</Link>.</p>
       </div>
     </div>
   </div>
@@ -646,6 +653,19 @@ const ErrandJobDetails = () => {
           </div>
         </div>
       </div>
+
+      <CompletionProofModal
+        open={showProof}
+        kind="errand"
+        amountText={format(errand.providerAmount, errand.currency)}
+        onClose={() => setShowProof(false)}
+        onSubmit={async ({ code, proofPhotoUrl, proofNote }) => {
+          const res = await updateStatus({ id, status: "delivered", deliveryCode: code, proofPhotoUrl, proofNote }).unwrap();
+          toast.success(res.message || "Delivered — errand complete");
+          setShowProof(false);
+          refetch();
+        }}
+      />
 
       {/* Confirmation Modal */}
       {showConfirmModal && (

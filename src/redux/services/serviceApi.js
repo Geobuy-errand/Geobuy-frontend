@@ -198,13 +198,17 @@ export const serviceApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: ['Service'],
     }),
-    // Provider: "I've finished" — customer is asked to confirm, then Geobuy
-    // pays the provider straight to their bank.
+    // Provider finishes the job with the customer's completion code (or a
+    // photo). That completes it; their share joins the next payout run.
     markServiceDone: builder.mutation({
-      query: (id) => ({
-        url: `/services/request/${id}/mark-done`,
-        method: 'PUT',
-      }),
+      query: (arg) => {
+        const { id, completionCode, proofPhotoUrl, proofNote } = typeof arg === 'object' ? arg : { id: arg }
+        return {
+          url: `/services/request/${id}/mark-done`,
+          method: 'PUT',
+          body: { completionCode, proofPhotoUrl, proofNote },
+        }
+      },
       invalidatesTags: ['Service', 'Payout'],
     }),
   }),

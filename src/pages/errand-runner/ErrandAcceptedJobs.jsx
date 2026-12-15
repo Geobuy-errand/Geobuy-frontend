@@ -9,6 +9,7 @@ import {
 } from 'react-icons/fa'
 import useCountry from '../../hooks/useCountry'
 import useLiveUpdates from '../../hooks/useLiveUpdates'
+import CompletionProofModal from '../../components/jobs/CompletionProofModal'
 
 const ErrandAcceptedJobs = () => {
   const { format, country: userCountry, distanceUnitLabel } = useCountry()
@@ -50,7 +51,14 @@ const ErrandAcceptedJobs = () => {
     return job.status === filter
   })
 
+  const [deliverJob, setDeliverJob] = useState(null)
+
   const handleStatusUpdate = async (jobId, status) => {
+    // Delivering needs the customer's code (or a photo)
+    if (status === 'delivered') {
+      setDeliverJob(errands?.find((j) => j._id === jobId) || { _id: jobId })
+      return
+    }
     try {
       await updateStatus({ id: jobId, status }).unwrap()
       toast.success(`Errand ${status.replace('_', ' ')} successfully`)
@@ -88,8 +96,8 @@ const ErrandAcceptedJobs = () => {
     const map = {
       'accepted': { label: 'Start Journey', value: 'en_route', icon: FaPlay },
       'en_route': { label: 'Mark Collected', value: 'collected', icon: FaCheck },
-      'collected': { label: 'Mark Delivered', value: 'delivered', icon: FaCheck },
-      // delivered → completed is the customer's step (then Geobuy pays the runner)
+      'collected': { label: 'Hand over', value: 'delivered', icon: FaCheck },
+      // Handing over with the customer's delivery code completes the errand
     }
     return map[status]
   }
@@ -248,7 +256,7 @@ const ErrandAcceptedJobs = () => {
                         {format(job.providerAmount ?? job.total)}
                       </span>
                       {job.status === 'delivered' && (
-                        <span className="text-xs bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full whitespace-nowrap">Waiting for customer</span>
+                        <span className="text-xs bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full whitespace-nowrap">Delivered</span>
                       )}
                       {nextStep && !isCancelled && !isCompleted && (
                         <button
@@ -345,6 +353,18 @@ const ErrandAcceptedJobs = () => {
           })}
         </div>
       )}
+      <CompletionProofModal
+        open={!!deliverJob}
+        kind="errand"
+        amountText={deliverJob ? format(deliverJob.providerAmount ?? deliverJob.total) : ''}
+        onClose={() => setDeliverJob(null)}
+        onSubmit={async ({ code, proofPhotoUrl, proofNote }) => {
+          const res = await updateStatus({ id: deliverJob._id, status: 'delivered', deliveryCode: code, proofPhotoUrl, proofNote }).unwrap()
+          toast.success(res.message || 'Delivered — errand complete')
+          setDeliverJob(null)
+          refetch()
+        }}
+      />
     </div>
   )
 }

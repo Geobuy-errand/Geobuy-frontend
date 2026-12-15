@@ -76,7 +76,7 @@ export const adminApi = baseApi.injectEndpoints({
       invalidatesTags: ['Admin', 'Payment'],
     }),
     
-    // Confirm the job on the customer's behalf and pay the runner/provider
+    // Complete the job on the customer's behalf (the worker is paid in the next payout run)
     payWorker: builder.mutation({
       query: ({ paymentId }) => ({
         url: '/payments/admin/pay-worker',

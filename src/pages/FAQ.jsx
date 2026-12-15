@@ -22,11 +22,11 @@ const FAQ = () => {
     },
     {
       question: 'What payment methods are accepted?',
-      answer: 'We accept all major debit and credit cards through secure hosted checkout — Stripe in the UK, and Paystack in Nigeria (cards, bank transfer and USSD). You pay GEOBUY when you book. Once you confirm the job is done (or automatically if you don’t respond), we pay the runner or provider straight to their bank. If a booking is cancelled before the job starts, you get a full refund.',
+      answer: 'We accept all major debit and credit cards through secure hosted checkout — Stripe in the UK, and Paystack in Nigeria (cards, bank transfer and USSD). You pay GEOBUY when you book. When your runner or provider finishes, give them the 4-digit code in your app — that completes the job. If a booking is cancelled before the job starts, you get a full refund. If something isn’t right afterwards, report it in the app.',
     },
     {
       question: 'How do runners and providers get paid?',
-      answer: 'After each job. When the customer confirms the job is done (or automatically if they don’t respond), GEOBUY pays your share — the price minus our service fee — straight to your bank account. In Nigeria it is sent through Paystack and usually arrives within minutes; in the UK it is paid by bank transfer, usually within 1–2 working days. There is no balance to withdraw.',
+      answer: 'On a fixed schedule. Finish a job by entering the customer’s 4-digit code (or a photo if they aren’t there) and your share — the price minus our service fee — joins the next payout run. Payout runs happen every 48 hours and pay everything you completed since the last one, straight to your bank account: through Paystack in Nigeria (usually within minutes), or by bank transfer in the UK (usually within 1–2 working days). There is no balance to withdraw.',
     },
     {
       question: 'Can I cancel a booking?',

@@ -35,10 +35,11 @@ export const errandApi = baseApi.injectEndpoints({
       invalidatesTags: ['Errand'],
     }),
     updateErrandStatus: builder.mutation({
-      query: ({ id, status, location }) => ({
+      // Delivering needs proof: { deliveryCode } from the customer, or { proofPhotoUrl, proofNote }
+      query: ({ id, status, location, deliveryCode, proofPhotoUrl, proofNote }) => ({
         url: `/errands/${id}/status`,
         method: 'PUT',
-        body: { status, location },
+        body: { status, location, deliveryCode, proofPhotoUrl, proofNote },
       }),
       invalidatesTags: ['Errand'],
     }),

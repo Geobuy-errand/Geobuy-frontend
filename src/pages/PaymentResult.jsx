@@ -24,7 +24,7 @@ const KINDS = {
   service: {
     what: 'your booking',
     verify: (ref) => http.get(`/payments/verify?reference=${encodeURIComponent(ref)}`).then((r) => ({ paid: !!r.data.paid, amount: r.data.payment?.amount, currency: r.data.payment?.currency })),
-    next: 'Your provider has been told you’ve paid and can start the job. When it’s done, confirm it in the app and we’ll pay your provider.',
+    next: 'Your provider has been told you’ve paid and can start the job. When it’s finished, give them the 4-digit completion code on your booking page.',
     primary: (id) => ({ to: `/customer/service-request/${id}`, label: 'View your booking' }),
     secondary: () => ({ to: '/customer/service-history', label: 'All my services' }),
     retry: (id) => `/customer/service-request/${id}`,

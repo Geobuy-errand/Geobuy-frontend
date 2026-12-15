@@ -60,7 +60,7 @@ export const ERRAND_VIEW_LABELS = {
   needs_payment: 'Waiting for payment',
   finding: 'Finding a runner',
   active: 'Runner on the job',
-  to_confirm: 'Delivered — confirm',
+  to_confirm: 'Delivered — mark received',
   completed: 'Completed',
   cancelled: 'Cancelled',
 }
@@ -70,7 +70,8 @@ export const matchesErrandView = (e, view) => !view || view === 'all' || (ERRAND
 /** Customer: the next step on an errand, or null if nothing to do. */
 export function customerErrandAction(e) {
   if (ERRAND_VIEWS.needs_payment(e)) return { label: 'Pay now', tone: 'warning', to: `/customer/errand/${e._id}` }
-  if (ERRAND_VIEWS.to_confirm(e)) return { label: 'Confirm delivery', tone: 'primary', to: `/customer/errand/${e._id}` }
+  if (ERRAND_VIEWS.to_confirm(e)) return { label: 'Mark received', tone: 'primary', to: `/customer/errand/${e._id}` }
+  if (['accepted', 'en_route', 'collected'].includes(e.status)) return { label: 'Delivery code', tone: 'primary', to: `/customer/errand/${e._id}` }
   return null
 }
 export const customerErrandPath = (e) => `/customer/errand/${e._id}`

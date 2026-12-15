@@ -45,7 +45,7 @@ export default function NegotiationPanel({ role, quote, history = [], format, cu
 
   const handleAccept = async () => {
     const text = role === 'customer'
-      ? `Book this provider for ${format(quote.amount)}? You'll pay next. We pay the provider once you confirm the job is done.`
+      ? `Book this provider for ${format(quote.amount)}? You'll pay next.`
       : `Accept ${format(quote.amount)}? The customer will be asked to pay, then you can start.`
     if (!window.confirm(text)) return
     try {

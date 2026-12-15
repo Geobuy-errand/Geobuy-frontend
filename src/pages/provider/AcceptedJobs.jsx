@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 import { useGetProviderServiceRequestsQuery, useStartServiceRequestMutation, useMarkServiceDoneMutation } from '../../redux/services/serviceApi'
+import CompletionProofModal from '../../components/jobs/CompletionProofModal'
 import { toast } from 'react-hot-toast'
 import { FaMapMarkerAlt, FaDollarSign, FaClock, FaPlay, FaCheck, FaUser, FaStar } from 'react-icons/fa'
 import useCountry from '../../hooks/useCountry'
@@ -42,17 +43,9 @@ const ServiceProviderAcceptedJobs = () => {
     }
   }
 
-  const handleComplete = async (jobId) => {
-    if (!window.confirm('Mark this job as done? The customer will be asked to confirm, then we pay you straight to your bank.')) return
-
-    try {
-      const res = await markDone(jobId).unwrap()
-      toast.success(res.message || 'Marked as done')
-      refetch()
-    } catch (error) {
-      toast.error(error.data?.message || 'Failed to update job')
-    }
-  }
+  // Finishing a job needs the customer's completion code (or a photo)
+  const [finishJob, setFinishJob] = useState(null)
+  const handleComplete = (jobId) => setFinishJob(requests?.find?.((r) => r._id === jobId) || { _id: jobId })
 
   const getStatusColor = (status) => {
     switch (status) {
@@ -185,7 +178,7 @@ const ServiceProviderAcceptedJobs = () => {
                       className="btn-primary text-sm py-2 px-4 flex items-center space-x-2 w-full md:w-auto"
                     >
                       <FaCheck />
-                      <span>Mark Job Done</span>
+                      <span>Finish job</span>
                     </button>
                   )}
                   <Link
@@ -200,6 +193,18 @@ const ServiceProviderAcceptedJobs = () => {
           ))}
         </div>
       )}
+      <CompletionProofModal
+        open={!!finishJob}
+        kind="service"
+        amountText={finishJob?.providerAmount ? format(finishJob.providerAmount, finishJob.currency) : ''}
+        onClose={() => setFinishJob(null)}
+        onSubmit={async ({ code, proofPhotoUrl, proofNote }) => {
+          const res = await markDone({ id: finishJob._id, completionCode: code, proofPhotoUrl, proofNote }).unwrap()
+          toast.success(res.message || 'Job complete')
+          setFinishJob(null)
+          refetch()
+        }}
+      />
     </div>
   )
 }

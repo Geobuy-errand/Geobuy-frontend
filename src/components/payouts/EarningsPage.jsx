@@ -134,6 +134,7 @@ const BankAccountCard = ({ onSaved }) => {
 }
 
 const STATUS = {
+  scheduled: { label: 'Next payout run', cls: 'text-primary bg-primary/10', icon: <FaHourglassHalf /> },
   completed: { label: 'Sent to your bank', cls: 'text-green-700 bg-green-100', icon: <FaCheck /> },
   processing: { label: 'On its way', cls: 'text-blue-700 bg-blue-100', icon: <FaClock /> },
   pending: { label: 'On its way', cls: 'text-blue-700 bg-blue-100', icon: <FaClock /> },
@@ -189,16 +190,32 @@ const EarningsPage = () => {
     )
   }
 
-  const howWePay = isNigeria
-    ? earnings?.automatic
-      ? 'We pay you straight to your bank with Paystack as soon as the customer confirms a job is done (or automatically if they forget). It usually arrives within minutes.'
-      : 'We pay you straight to your bank as soon as the customer confirms a job is done (or automatically if they forget).'
-    : 'We pay you by bank transfer after the customer confirms a job is done (or automatically if they forget), usually within 1–2 working days.'
+  const cycle = earnings?.payoutCycleHours || 48
+  const nextRun = earnings?.nextPayoutAt
+    ? new Date(earnings.nextPayoutAt).toLocaleString(undefined, { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })
+    : null
+  const howWePay = `Every job you complete (with the customer’s code or a photo) is paid in the next payout run. Payout runs happen every ${cycle} hours${
+    isNigeria
+      ? earnings?.automatic
+        ? ' and go straight to your bank through Paystack — usually within minutes.'
+        : ' and go straight to your bank.'
+      : ' by bank transfer, usually arriving within 1–2 working days.'
+  }`
 
   return (
     <div data-testid="earnings-page">
       <h1 className="text-2xl md:text-3xl font-bold text-text mb-2">Earnings</h1>
       <p className="text-sm text-text-light mb-6">{howWePay}</p>
+
+      {nextRun && (
+        <div className="card mb-4 flex items-center justify-between gap-3" data-testid="next-payout">
+          <div>
+            <p className="text-sm text-text-light">Next payout run</p>
+            <p className="font-semibold text-text">{nextRun}</p>
+          </div>
+          <p className="text-xl font-bold text-primary" data-testid="scheduled-amount">{format(earnings?.scheduled || 0)}</p>
+        </div>
+      )}
 
       <div className="card bg-gradient-to-br from-primary to-primary-dark text-white mb-6" data-testid="earnings-summary">
         <p className="text-white/80 text-sm">Paid to your bank</p>
@@ -232,7 +249,7 @@ const EarningsPage = () => {
 
       {earnings?.upcomingJobs > 0 && (
         <p className="text-sm text-text-light mb-6">
-          {earnings.upcomingJobs} paid job{earnings.upcomingJobs > 1 ? 's' : ''} in progress: you’ll be paid {format(earnings.upcoming)} once {earnings.upcomingJobs > 1 ? 'they’re' : 'it’s'} confirmed.
+          {earnings.upcomingJobs} paid job{earnings.upcomingJobs > 1 ? 's' : ''} in progress: finish {earnings.upcomingJobs > 1 ? 'them' : 'it'} and {format(earnings.upcoming)} joins the next payout run.
         </p>
       )}
 
@@ -257,7 +274,11 @@ const EarningsPage = () => {
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         <p className="font-medium text-text truncate">{jobLabel(p)}</p>
-                        <p className="text-xs text-text-lighter">{new Date(p.processedAt || p.createdAt).toLocaleDateString()}</p>
+                        <p className="text-xs text-text-lighter">
+                          {p.status === 'scheduled' && p.payoutDueAt
+                            ? `Pays ${new Date(p.payoutDueAt).toLocaleString(undefined, { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}`
+                            : new Date(p.processedAt || p.createdAt).toLocaleDateString()}
+                        </p>
                       </div>
                       <div className="text-right shrink-0">
                         <p className="font-semibold text-text">{format(p.amount)}</p>

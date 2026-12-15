@@ -200,7 +200,7 @@ const ServiceRequestDetail = () => {
                   </span>
                   <span className="font-medium">{format(request.finalPrice, request.currency)}</span>
                 </div>
-                <p className="text-xs text-text-lighter">No extra fees on top. We pay your provider once you confirm the job is done.</p>
+                <p className="text-xs text-text-lighter">No extra fees on top.</p>
               </>
             ) : (
               <div className="flex justify-between">

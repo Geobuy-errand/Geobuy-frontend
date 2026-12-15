@@ -12,8 +12,9 @@ import { useCompleteServiceRequestMutation, useCancelServiceRequestMutation } fr
  *
  *   quotes in        -> "Compare quotes" link
  *   provider chosen  -> "Pay now" (Stripe in the UK, Paystack in Nigeria)
- *   paid             -> provider can start the job
- *   provider done    -> "Confirm job is done" — Geobuy pays the provider
+ *   paid             -> provider can start; the customer sees their 4-digit
+ *                       completion code and gives it to the provider at the end
+ *   provider finishes -> enters the code (or a photo): the job is completed
  *
  * Older bookings (no paymentStatus) were paid to the provider directly.
  */
@@ -90,7 +91,7 @@ const ServiceBookingPanel = ({ request, refetch }) => {
     setShowConfirmModal(false)
     try {
       const res = await completeRequest(request._id).unwrap()
-      toast.success(res.workerPaid ? 'Thanks! We’re paying your provider now.' : 'Job marked as completed')
+      toast.success('Thanks! Job completed.')
       refetch?.()
     } catch (error) {
       toast.error(error.data?.message || 'Could not complete this booking')
@@ -148,7 +149,7 @@ const ServiceBookingPanel = ({ request, refetch }) => {
           <div className="flex items-start gap-3 p-3 bg-yellow-50 rounded-lg">
             <FaLock className="text-yellow-600 mt-1 flex-shrink-0" />
             <p className="text-sm text-yellow-800">
-              Pay now to confirm your booking. You pay Geobuy for the job, and we pay your provider once you confirm it’s done. If the
+              Pay now to confirm your booking. When the job is finished, you give your provider a 4-digit code from this page. If the
               booking is cancelled before the job starts, you get a full refund.
             </p>
           </div>
@@ -169,6 +170,13 @@ const ServiceBookingPanel = ({ request, refetch }) => {
           </p>
         </div>
       )}
+      {paymentStatus === 'paid' && ['provider_selected', 'in_progress'].includes(status) && request.completionCode && (
+        <div className="rounded-xl bg-primary/5 border border-primary/20 p-4 text-center" data-testid="completion-code-card">
+          <p className="text-sm text-text-light">Your completion code</p>
+          <p className="text-4xl font-bold tracking-[0.4em] text-primary my-1" data-testid="completion-code">{request.completionCode}</p>
+          <p className="text-xs text-text-light">Give it to your provider only when the job is finished and you’re happy. Entering it completes the job.</p>
+        </div>
+      )}
 
       {/* Message the booked provider */}
       {request.selectedProviderId && ['provider_selected', 'in_progress', 'awaiting_confirmation', 'completed'].includes(status) && (
@@ -183,12 +191,12 @@ const ServiceBookingPanel = ({ request, refetch }) => {
           <div className="flex items-start gap-3 p-3 bg-blue-50 rounded-lg">
             <FaHourglassHalf className="text-blue-600 mt-1 flex-shrink-0" />
             <p className="text-sm text-blue-800">
-              Your provider has marked the job as done. Please check the work and confirm. If there's a problem, contact support before
-              confirming — if you don't respond, it is confirmed automatically after {autoHours} hours.
+              Your provider has marked the job as done. Happy with it? Mark it as completed. If there’s a problem, contact support — if
+              you don’t respond, it completes automatically after {autoHours} hours.
             </p>
           </div>
           <button onClick={() => setShowConfirmModal(true)} disabled={completing} className="btn-primary w-full disabled:opacity-50">
-            {completing ? 'Confirming…' : 'Confirm job is done'}
+            {completing ? 'Saving…' : 'Mark as completed'}
           </button>
         </div>
       )}
@@ -202,7 +210,8 @@ const ServiceBookingPanel = ({ request, refetch }) => {
 
       {status === 'completed' && (
         <p className="text-sm text-green-700 flex items-center gap-2">
-          <FaCheckCircle /> Completed{paymentStatus === 'released' ? ' — your provider has been paid.' : '.'}
+          <FaCheckCircle /> Completed — thanks for using Geobuy.{' '}
+          <Link to="/customer/chat-support" className="text-primary underline" data-testid="report-problem">Something not right? Report a problem</Link>
         </p>
       )}
 
@@ -232,10 +241,10 @@ const ServiceBookingPanel = ({ request, refetch }) => {
             onClick={(e) => e.stopPropagation()}
           >
             <h3 id="confirm-done-title" className="text-lg font-semibold text-text mb-2">
-              Confirm job is done?
+              Mark the job as completed?
             </h3>
             <p className="text-sm text-text-light mb-6">
-              Your provider will be paid and this can't be undone. Please make sure you're happy with the work first.
+              This can't be undone. Please make sure you're happy with the work first.
             </p>
             <div className="flex gap-3">
               <button

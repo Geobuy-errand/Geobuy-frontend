@@ -10,7 +10,7 @@ export const paymentApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: ['Payment'],
     }),
-    // Customer confirms the job is done — Geobuy pays the runner/provider
+    // Customer marks an older job as completed (the worker is paid in the next payout run)
     confirmJob: builder.mutation({
       query: (data) => ({
         url: '/payments/confirm-job',

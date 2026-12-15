@@ -7,6 +7,7 @@ import useLiveUpdates from '../../hooks/useLiveUpdates'
 import { useGetIdentityStatusQuery } from '../../redux/services/identityApi'
 import { useGetMessagesQuery, useSendMessageMutation } from '../../redux/services/messageApi'
 import { useSelector } from 'react-redux'
+import CompletionProofModal from '../../components/jobs/CompletionProofModal'
 import { toast } from 'react-hot-toast'
 import { 
   FaMapMarkerAlt, 
@@ -90,25 +91,22 @@ const ServiceProviderJobDetails = () => {
     }
   }
 
-  // Providers can't complete a job themselves — they mark it done and the
-  // customer confirms, then Geobuy pays the provider straight to their bank.
-  const handleComplete = async () => {
-    if (!window.confirm('Mark this job as done? The customer will be asked to confirm, then we pay you straight to your bank.')) return
-
-    try {
-      const res = await markDone(id).unwrap()
-      toast.success(res.message || 'Marked as done')
-      refetch()
-    } catch (error) {
-      toast.error(error.data?.message || 'Failed to update job')
-    }
+  // Finishing the job needs the customer's completion code (or a photo).
+  // That completes it; the provider's share joins the next payout run.
+  const [showProof, setShowProof] = useState(false)
+  const handleComplete = () => setShowProof(true)
+  const submitProof = async ({ code, proofPhotoUrl, proofNote }) => {
+    const res = await markDone({ id, completionCode: code, proofPhotoUrl, proofNote }).unwrap()
+    toast.success(res.message || 'Job complete')
+    setShowProof(false)
+    refetch()
   }
 
   const awaitingPayment = request?.paymentStatus === 'pending'
   const paymentNote = {
     pending: { text: "Waiting for the customer to pay. Don't start until they have.", cls: 'bg-yellow-50 text-yellow-800' },
-    paid: { text: 'Customer has paid — you can start. We pay you straight to your bank once they confirm the job is done.', cls: 'bg-green-50 text-green-800' },
-    released: { text: 'Job confirmed — we’re paying you. See Earnings for when it reaches your bank.', cls: 'bg-green-50 text-green-800' },
+    paid: { text: 'Customer has paid — you can start. When you finish, ask them for their 4-digit completion code.', cls: 'bg-green-50 text-green-800' },
+    released: { text: 'Job complete — your earnings are paid in the next payout run. See Earnings.', cls: 'bg-green-50 text-green-800' },
     refunded: { text: 'This booking was cancelled and the customer refunded.', cls: 'bg-gray-50 text-text-light' },
     refund_pending: { text: 'This booking was cancelled; a refund is being processed.', cls: 'bg-gray-50 text-text-light' },
   }[request?.paymentStatus]
@@ -198,7 +196,7 @@ const ServiceProviderJobDetails = () => {
               className="btn-primary text-sm py-2 flex items-center space-x-2"
             >
               <FaCheck />
-              <span>Mark Job Done</span>
+              <span>Finish job</span>
             </button>
           )}
         </div>
@@ -438,7 +436,7 @@ const ServiceProviderJobDetails = () => {
               )}
               {isMine && (
                 <p className="text-xs text-text-lighter">
-                  {request.paymentStatus === 'released' ? 'Paid to your bank — see Earnings.' : 'Paid to your bank once the customer confirms the job is done.'}
+                  {request.paymentStatus === 'released' ? 'In your next payout run — see Earnings.' : 'Paid to your bank in the payout run after you finish the job.'}
                 </p>
               )}
             </div>
@@ -502,6 +500,13 @@ const ServiceProviderJobDetails = () => {
           </div>
         </div>
       </div>
+      <CompletionProofModal
+        open={showProof}
+        kind="service"
+        amountText={request?.providerAmount ? format(request.providerAmount, request.currency) : ''}
+        onClose={() => setShowProof(false)}
+        onSubmit={submitProof}
+      />
     </div>
   )
 }
