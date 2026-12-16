@@ -15,7 +15,6 @@ const OPERATION_FIELDS = [
   { key: 'connectPostExpiryDays', label: 'Connect posts expire after', unit: 'days', hint: 'When no end date is given' },
   { key: 'qrCodeExpiryHours', label: 'QR codes expire after', unit: 'hours' },
   { key: 'maxRunnersNotified', label: 'Runners alerted per new errand', unit: 'runners' },
-  { key: 'cancellationNoticeHours', label: 'Free cancellation notice', unit: 'hours', hint: 'Shown in Terms, FAQ and Help' },
   { key: 'supportResponseHours', label: 'Support replies within', unit: 'hours', hint: 'Shown on Contact page and support emails' },
 ]
 

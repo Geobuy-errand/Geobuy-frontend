@@ -1,16 +1,14 @@
 import React, { useState } from 'react'
 import { FaChevronDown, FaChevronUp } from 'react-icons/fa'
-import usePublicPricing from '../hooks/usePublicPricing'
 
 const FAQ = () => {
   // Policy hours come from Admin → Settings → Operations
-  const cancelHours = usePublicPricing().operations.cancellationNoticeHours ?? '…'
   const [openIndex, setOpenIndex] = useState(null)
 
   const faqs = [
     {
       question: 'What is GEOBUY Errands?',
-      answer: 'GEOBUY Errands is an online marketplace connecting customers who need errands completed with verified local providers. Think of it like Uber, but for errands instead of rides.',
+      answer: 'GEOBUY Errands is an errands and home-services company. You book and pay GEOBUY for the errand or service you need, and we send a vetted local runner or service provider to carry it out for you. Think of it like Uber, but for errands instead of rides.',
     },
     {
       question: 'How does the booking process work?',
@@ -30,7 +28,7 @@ const FAQ = () => {
     },
     {
       question: 'Can I cancel a booking?',
-      answer: `Yes, you can cancel a booking up to ${cancelHours} hours before the scheduled time for a full refund. Cancellations within ${cancelHours} hours may be subject to a cancellation fee.`,
+      answer: 'Yes, and there are no cancellation fees. Errands can be cancelled in the app until your runner sets off, and services until your provider starts the job — either way you get a 100% refund to the card or account you paid with. After that, contact support and we will refund you in full or in part depending on what has been done.',
     },
     {
       question: 'How do I become a provider?',

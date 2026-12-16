@@ -4,7 +4,6 @@ import usePublicPricing from '../../hooks/usePublicPricing'
 
 const CustomerHelp = () => {
   const { contactPhone, contactEmail, operations } = usePublicPricing()
-  const cancelHours = operations.cancellationNoticeHours ?? '…'
   const replyHours = operations.supportResponseHours ?? '…'
   const [openFaq, setOpenFaq] = useState(null)
 
@@ -23,7 +22,7 @@ const CustomerHelp = () => {
     },
     {
       question: 'How do I cancel a booking?',
-      answer: `You can cancel a booking from the booking details page. Cancellations within ${cancelHours} hours may be subject to a fee.`,
+      answer: 'Open the booking and tap Cancel. There are no cancellation fees: errands can be cancelled until your runner sets off, and services until your provider starts the job, with a 100% refund. After that, contact support.',
     },
     {
       question: 'How do I leave a review?',

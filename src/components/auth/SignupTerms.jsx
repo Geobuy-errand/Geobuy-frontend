@@ -7,12 +7,11 @@ import { FaChevronDown, FaHandshake, FaUndoAlt, FaLock } from 'react-icons/fa'
 // The full text lives on /terms and /privacy.
 
 const REFUNDS = [
-  ['The runner or provider cancels before starting', 'Full refund', 'yes'],
-  ['You cancel before anyone has been assigned', 'Full refund, minus a small fee', 'yes'],
-  ['You cancel after someone is assigned, with 2+ hours’ notice', '80% back', 'yes'],
-  ['You cancel after someone is assigned, with less than 2 hours’ notice', '50% back', 'yes'],
+  ['You cancel an errand before the runner sets off', '100% refund', 'yes'],
+  ['You cancel a service before the provider starts', '100% refund', 'yes'],
+  ['The runner or provider cancels and we can’t replace them', '100% refund', 'yes'],
   ['The job wasn’t done, or wasn’t done as agreed', 'Full or part refund, once we’ve looked into it', 'yes'],
-  ['You cancel after the job has started', 'No refund', 'no'],
+  ['Connection fee, within 14 days and no event attended', '100% refund', 'yes'],
   ['The job was done properly', 'No refund', 'no'],
 ]
 
@@ -57,13 +56,13 @@ export default function SignupTerms({ role = 'customer' }) {
             <ul className="list-disc pl-5 space-y-1.5">
               {isWorker ? (
                 <li>
-                  Geobuy connects you with customers who need help. You work for yourself as an independent {workerWord} —
-                  you’re not a Geobuy employee, and you decide which jobs to take.
+                  Geobuy sells errands and services to customers and engages you to carry them out. You work for yourself as an
+                  independent {workerWord} — you’re not a Geobuy employee, and you decide which jobs to take.
                 </li>
               ) : (
                 <li>
-                  Geobuy connects you with local runners and service providers. We don’t do the jobs ourselves — the
-                  people you book work for themselves, not for Geobuy.
+                  You buy your errand or service from Geobuy, and Geobuy is responsible to you for it. We send vetted, independent
+                  runners and providers to do the work, and we sort it out if anything goes wrong.
                 </li>
               )}
               <li>You need to be 18 or over to use Geobuy.</li>
@@ -89,8 +88,8 @@ export default function SignupTerms({ role = 'customer' }) {
               ))}
             </div>
             <p className="mt-2">
-              Something not right? Tell us in the app within <strong>48 hours</strong>. Refunds go back to the card or bank account
-              you paid with, usually within 2–5 working days.
+              There are no cancellation fees. Something not right? Tell us in the app within <strong>48 hours</strong>. Refunds go back
+              to the card or bank account you paid with, usually within 2–5 working days.
             </p>
           </Section>
 

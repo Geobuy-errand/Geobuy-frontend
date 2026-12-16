@@ -131,7 +131,7 @@ const ConnectLanding = () => {
             </div>
             <div className="mt-6 flex items-center justify-center gap-4 text-sm text-text-light">
               <span className="flex items-center gap-1">
-                <FaCheckCircle className="text-primary" /> One-time fee {format(connectionFee)}
+                <FaCheckCircle className="text-primary" /> One-time fee {format(connectionFee)} · refundable within 14 days if you haven’t attended an event
               </span>
               <span className="flex items-center gap-1">
                 <FaCheckCircle className="text-primary" /> Weekly Sunday meetups
@@ -276,7 +276,7 @@ const ConnectLanding = () => {
             <FaArrowRight />
           </button>
           <p className="text-white/60 text-sm mt-4">
-            {format(connectionFee)} one-time fee • Unlimited connections • Local meetups
+            {format(connectionFee)} one-time fee • Unlimited connections • Local meetups • Full refund within 14 days if you haven’t attended an event
           </p>
         </div>
       </section>
